@@ -81,13 +81,18 @@ func prepare_level(level: LevelScreen, slot: int, clock: Clock) -> Error:
 
 
 func finish_level_mount(
-	screen: Node, can_open_settings: bool, island: CampaignIslands.Island = null
+	screen: Node,
+	can_open_settings: bool,
+	island: CampaignIslands.Island = null,
+	next_island: CampaignIslands.Island = null
 ) -> void:
 	var level: LevelScreen = screen as LevelScreen
 	if level != null and level.p2_hud != null:
 		level.p2_hud.settings.disabled = not can_open_settings
 		if island != null:
 			level.p2_hud.enable_island_home(island)
+		if next_island != null and level.complete_ui != null:
+			level.complete_ui.configure_next_island(next_island.theme.name_key)
 
 
 func prepare_home(home: Node) -> void:

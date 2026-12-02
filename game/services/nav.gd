@@ -313,9 +313,12 @@ func _enter(screen: Screen, reveal_latest: bool = false) -> void:
 			_host.add_child(_mounted)
 			if screen == Screen.LEVEL and campaign != null:
 				var island: CampaignIslands.Island = null
+				var next_island: CampaignIslands.Island = null
 				if _islands != null:
 					island = _islands.island_for_slot(_level_slot)
-				campaign.finish_level_mount(_mounted, settings_available(), island)
+					if island != null and _level_slot == island.last:
+						next_island = _islands.island_for_slot(_level_slot + 1)
+				campaign.finish_level_mount(_mounted, settings_available(), island, next_island)
 			if (
 				screen == Screen.SETTINGS
 				and settings_available()

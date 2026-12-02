@@ -33,10 +33,16 @@ var _message_key: String = ""
 var _postcard_group: VBoxContainer
 var _pieces: int
 var _total: int
+var _next_island_key: String = ""
+var _next_island: Label
 
 
 func configure(service: Node) -> void:
 	_service = service
+
+
+func configure_next_island(name_key: String) -> void:
+	_next_island_key = name_key
 
 
 func mount(
@@ -60,6 +66,11 @@ func mount(
 	number = CatalogSurface.label(&"Display")
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(number)
+	_next_island = CatalogSurface.label(&"Caption")
+	_next_island.name = "NextIslandNotice"
+	_next_island.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_next_island.hide()
+	column.add_child(_next_island)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", Tokens.Space.L)
@@ -241,6 +252,9 @@ func _refresh() -> void:
 		"level.tool.retry" if state == &"pending_reward" else "level.complete.double"
 	)
 	number.text = tr("level.hud.level_n") % _slot
+	_next_island.visible = _presented and not _next_island_key.is_empty()
+	if _next_island.visible:
+		_next_island.text = tr("level.complete.next_island") % tr(_next_island_key)
 	credits.text = tr("level.complete.pieces") % [_pieces, _total]
 	if not postcard.visible:
 		credits.text += "\n" + tr("journey.location.missing_art")
