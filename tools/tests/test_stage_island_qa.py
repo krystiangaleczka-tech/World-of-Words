@@ -45,6 +45,16 @@ def staging_input(tmp_path: Path) -> tuple[Path, Path, Path]:
     (original / "catalog.json").write_text("{}")
     (original / "river.webp").write_bytes(b"view")
     (island / "marker.webp").write_bytes(b"marker")
+    verification = repo / "docs/qa/T-0499"
+    verification.mkdir()
+    (verification / "artwork-sha256.json").write_text(
+        json.dumps(
+            {
+                name: hashlib.sha256(data).hexdigest()
+                for name, data in (("river.webp", b"view"), ("marker.webp", b"marker"))
+            }
+        )
+    )
     (island / "islands.json").write_text(
         json.dumps(
             {
@@ -88,3 +98,36 @@ def test_preserves_an_existing_output(staging_input: tuple[Path, Path, Path]) ->
     with pytest.raises(ValueError, match="new directory"):
         stage(repo, content, output)
     assert (output / "user-file").read_text() == "keep"
+
+
+def test_rejects_corrupted_art_before_creating_output(
+    staging_input: tuple[Path, Path, Path],
+) -> None:
+    repo, content, output = staging_input
+    (repo / "docs/qa/T-0493/art/marker.webp").write_bytes(b"")
+    with pytest.raises(ValueError, match="artwork failed verification"):
+        stage(repo, content, output)
+    assert not output.exists()
+
+
+def test_reserves_output_without_replacing_a_concurrent_directory(
+    staging_input: tuple[Path, Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, content, output = staging_input
+    mkdir = Path.mkdir
+    rival_inode = None
+
+    def create_rival(
+        path: Path, mode: int = 0o777, parents: bool = False, exist_ok: bool = False
+    ) -> None:
+        nonlocal rival_inode
+        if path == output:
+            mkdir(output)
+            rival_inode = output.stat().st_ino
+        mkdir(path, mode=mode, parents=parents, exist_ok=exist_ok)
+
+    monkeypatch.setattr(Path, "mkdir", create_rival)
+    with pytest.raises(FileExistsError):
+        stage(repo, content, output)
+    assert output.stat().st_ino == rival_inode
+    assert not any(output.iterdir())

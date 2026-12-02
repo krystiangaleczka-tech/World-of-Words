@@ -24,9 +24,9 @@ Make the same ranked preview reproducible from the generated campaign and the re
 
 ## Behavior
 
-- Accept the ranked Polish campaign directory and a fresh output directory. Verify the catalog-pinned QA manifest digest, listed pack digests and required artwork. Stage a disposable game project and the existing Android debug builder.
+- Accept the ranked Polish campaign directory and a fresh output directory. Verify the catalog-pinned QA manifest, listed packs and required artwork against their digests. Stage a disposable game project and the existing Android debug builder.
 - Keep tracked content and existing output directories intact. A failed operation must leave no partial project at the requested destination.
 
 ## Verification
 
-Cover success, a corrupted pack and an existing destination. Build a disposable project from the regenerated 10,000-level pack and exercise the real game with its artwork.
+Cover success, a corrupted pack or image and a destination created before or during staging. Build a disposable project from the regenerated 10,000-level pack and exercise the real game with its artwork.

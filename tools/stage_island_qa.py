@@ -53,13 +53,14 @@ def stage(repo: Path, content: Path, output: Path) -> None:
     island_art = repo / "docs/qa/T-0493/art"
     catalog = json.loads((island_art / "islands.json").read_bytes())
     files = _content_files(content, catalog["manifest_sha256"])
+    digests = json.loads((repo / "docs/qa/T-0499/artwork-sha256.json").read_bytes())
     assets = {
         path.name: path for folder in (original_art, island_art) for path in folder.glob("*.webp")
     }
     for theme in catalog["themes"]:
         for name in [theme["marker"], *theme["backgrounds"]]:
-            if name not in assets or not assets[name].is_file():
-                raise ValueError(f"Missing preview artwork: {name}")
+            if name not in assets or _digest(assets[name]) != digests.get(name):
+                raise ValueError(f"Preview artwork failed verification: {name}")
 
     def ignore(directory: str, names: list[str]) -> set[str]:
         ignored = {".godot"} & set(names)
@@ -81,15 +82,23 @@ def stage(repo: Path, content: Path, output: Path) -> None:
         target_art = project / "game/assets/art/qa-campaign"
         target_art.mkdir(parents=True)
         for path in [*assets.values(), original_art / "catalog.json", island_art / "islands.json"]:
-            shutil.copy2(path, target_art / path.name)
+            target = target_art / path.name
+            shutil.copy2(path, target)
+            if path.name in digests and _digest(target) != digests[path.name]:
+                raise ValueError(f"Preview artwork changed during staging: {path.name}")
 
         target_tools = project / "tools"
         target_tools.mkdir()
         for name in ("android_debug_build.py", "export_smoke.gd"):
             shutil.copy2(repo / "tools" / name, target_tools / name)
-        if output.exists():
-            raise ValueError("The output directory appeared while staging the game")
-        project.rename(output)
+        # Reserve the destination atomically. A directory rename could replace an empty rival.
+        output.mkdir()
+        try:
+            (project / "game").rename(output / "game")
+            (project / "tools").rename(output / "tools")
+        except BaseException:
+            shutil.rmtree(output)
+            raise
 
 
 def main() -> None:
