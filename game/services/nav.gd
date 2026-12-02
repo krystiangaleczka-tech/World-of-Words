@@ -312,7 +312,10 @@ func _enter(screen: Screen, reveal_latest: bool = false) -> void:
 					_mounted.call("configure_p2_tools", _debug_tools)
 			_host.add_child(_mounted)
 			if screen == Screen.LEVEL and campaign != null:
-				campaign.finish_level_mount(_mounted, settings_available(), _islands != null)
+				var island: CampaignIslands.Island = null
+				if _islands != null:
+					island = _islands.island_for_slot(_level_slot)
+				campaign.finish_level_mount(_mounted, settings_available(), island)
 			if (
 				screen == Screen.SETTINGS
 				and settings_available()

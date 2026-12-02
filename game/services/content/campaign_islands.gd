@@ -43,12 +43,16 @@ static func load_for(content: CONTENT_SCRIPT) -> CampaignIslands:
 
 
 func background_for_slot(slot: int) -> Texture2D:
-	var index: int = index_for_slot(slot)
-	if index == -1:
+	var island: Island = island_for_slot(slot)
+	if island == null:
 		return null
-	var island: Island = islands[index]
 	var backgrounds: Array[Texture2D] = island.theme.backgrounds
 	return backgrounds[(slot - island.first) % backgrounds.size()]
+
+
+func island_for_slot(slot: int) -> Island:
+	var index: int = index_for_slot(slot)
+	return islands[index] if index >= 0 else null
 
 
 func index_for_slot(slot: int) -> int:
