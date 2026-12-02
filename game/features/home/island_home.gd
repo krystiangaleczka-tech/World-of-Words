@@ -141,7 +141,9 @@ func _add_island(island: CampaignIslands.Island) -> void:
 	_names.append(_label(column, &"Subtitle"))
 	var span: Label = _label(column, &"Caption")
 	span.name = "IslandRange"
-	_captions.append(_label(column, &"Caption"))
+	var caption: Label = _label(column, &"Caption")
+	caption.name = "IslandProgress"
+	_captions.append(caption)
 
 
 func _label(parent: Control, variation: StringName) -> Label:
@@ -161,7 +163,9 @@ func _refresh_copy() -> void:
 		if _slot < island.first:
 			_captions[index].text = tr("home.islands.locked")
 		elif _slot <= island.last:
-			_captions[index].text = tr("home.main.level_n") % _slot
+			_captions[index].text = (
+				tr("home.islands.progress") % [_slot - island.first, island.last - island.first + 1]
+			)
 		else:
 			_captions[index].text = tr("home.islands.complete")
 	_status.text = tr(_status_key) if not _status_key.is_empty() else ""
