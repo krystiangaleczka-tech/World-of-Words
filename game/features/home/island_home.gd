@@ -14,8 +14,10 @@ var _scroll: ScrollContainer
 var _previous: SecondaryButton
 var _next: SecondaryButton
 var _page_label: Label
+var _jump: TextButton
 var _page: int
 var _page_count: int
+var _current_page: int
 var _captions: Array[Label] = []
 var _names: Array[Label] = []
 var _status_key: String = ""
@@ -51,6 +53,11 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("v_separation", Tokens.Space.M)
 	_scroll.add_child(_grid)
 	_build_pager()
+	_jump = TextButton.new()
+	_jump.name = "CurrentIslandPage"
+	_jump.text_key = "home.islands.current"
+	_jump.pressed.connect(_show_current_page)
+	body.add_child(_jump)
 	_status = _label(body, &"Caption")
 	_play = PrimaryButton.new()
 	_play.name = "Play"
@@ -64,7 +71,8 @@ func _ready() -> void:
 	bottom = _play
 	var last_slot: int = _artwork.islands.back().last
 	var index: int = _artwork.index_for_slot(clampi(_slot, 1, last_slot))
-	_show_page(floori(float(index) / ISLANDS_PER_PAGE))
+	_current_page = floori(float(index) / ISLANDS_PER_PAGE)
+	_show_current_page()
 
 
 func _build_header() -> void:
@@ -113,6 +121,10 @@ func _change_page(direction: int) -> void:
 		_show_page(page)
 
 
+func _show_current_page() -> void:
+	_show_page(_current_page)
+
+
 func _show_page(page: int) -> void:
 	_page = page
 	for child: Node in _grid.get_children():
@@ -126,6 +138,7 @@ func _show_page(page: int) -> void:
 	_scroll.scroll_vertical = 0
 	_previous.disabled = _page == 0
 	_next.disabled = _page + 1 == _page_count
+	_jump.visible = _page != _current_page
 	_refresh_copy()
 
 
