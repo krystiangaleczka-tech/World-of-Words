@@ -111,9 +111,11 @@ func _verify_pages(nav: Node) -> bool:
 	var number: Label = screen.find_child("IslandPage", true, false) as Label
 	var next: Button = _button(nav, "NextIslandPage")
 	var previous: Button = _button(nav, "PreviousIslandPage")
+	var jump: Button = _button(nav, "CurrentIslandPage")
 	if not _check(
 		(
 			previous.disabled
+			and not jump.visible
 			and number.text.ends_with("1 / 51")
 			and _range_text(grid, 0).ends_with("1–25")
 			and _range_text(grid, 3).ends_with("76–100")
@@ -127,6 +129,10 @@ func _verify_pages(nav: Node) -> bool:
 		"Second page contains the first four longer islands"
 	):
 		return false
+	previous.pressed.emit()
+	if not _check(previous.disabled and not jump.visible, "Previous returns to the current page"):
+		return false
+	next.pressed.emit()
 	for page: int in range(2, 51):
 		next.pressed.emit()
 	if not _check(
@@ -139,9 +145,13 @@ func _verify_pages(nav: Node) -> bool:
 		"Last page provides exactly the final two islands"
 	):
 		return false
-	for page: int in range(50):
-		previous.pressed.emit()
-	return _check(previous.disabled and number.text.ends_with("1 / 51"), "Return to the first page")
+	if not _check(jump.visible, "Remote page offers a shortcut to the active island"):
+		return false
+	jump.pressed.emit()
+	return _check(
+		previous.disabled and not jump.visible and number.text.ends_with("1 / 51"),
+		"Shortcut returns directly to the active island"
+	)
 
 
 func _range_text(grid: GridContainer, index: int) -> String:
