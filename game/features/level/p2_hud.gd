@@ -29,7 +29,8 @@ var reveal: HintButton
 var hint: HintButton
 var shuffle: IconButton
 var _meter_width: float = 0.0
-var _island_home: bool = false
+var _island: CampaignIslands.Island
+var _island_label: Label
 var _economy: ECONOMY
 var _config: CONFIG
 var _save: SAVE
@@ -138,9 +139,15 @@ func bindings_ready() -> bool:
 	)
 
 
-func enable_island_home() -> void:
-	_island_home = true
+func enable_island_home(island: CampaignIslands.Island) -> void:
+	_island = island
 	home.text_key = "home.islands.title"
+	if _island_label == null:
+		_island_label = CatalogSurface.label(&"Caption")
+		_island_label.name = "IslandContext"
+		_island_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_host.body.add_child(_island_label)
+		_host.body.move_child(_island_label, bar.get_index() + 1)
 	refresh()
 
 
@@ -149,15 +156,27 @@ func refresh() -> void:
 		return
 	if not bindings_ready():
 		bar.visible = false
+		if _island_label != null:
+			_island_label.hide()
 		for control: Control in [meter, hint, reveal, shuffle]:
 			control.visible = false
 		return
 	bar.visible = true
 	var wallet: Dictionary = _economy.snapshot()
 	number.text = tr("level.hud.level_n") % _slot
+	if _island != null:
+		_island_label.text = (
+			tr("level.hud.island")
+			% [
+				tr(_island.theme.name_key),
+				_slot - _island.first + 1,
+				_island.last - _island.first + 1
+			]
+		)
+		_island_label.show()
 	var leading: Array[Control] = []
 	var trailing: Array[Control] = []
-	if _island_home or _unlocked("journey"):
+	if _island != null or _unlocked("journey"):
 		leading.append(home)
 	leading.append(number)
 	if _unlocked("hint"):

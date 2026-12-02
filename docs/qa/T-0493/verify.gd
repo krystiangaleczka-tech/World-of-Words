@@ -64,6 +64,11 @@ func _verify() -> void:
 	if not _check(nav.level_slot() == 1 and _art_matches(nav, "river.webp"), "Play starts Level 1"):
 		return
 	var level: Node = nav.mounted_screen()
+	var context: Label = level.find_child("IslandContext", true, false) as Label
+	if not _check(
+		context != null and context.text.ends_with("1 / 25"), "Level shows island context"
+	):
+		return
 	if not _check(level.p2_hud.home.is_visible_in_tree(), "Map button is available on Level 1"):
 		return
 	level.p2_hud.home.pressed.emit()
