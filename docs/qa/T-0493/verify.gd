@@ -38,6 +38,9 @@ func _verify() -> void:
 	OS.low_processor_usage_mode = false
 	if not _transition_done:
 		await nav.transition_finished
+	if "boundary" in OS.get_cmdline_user_args():
+		await _verify_boundary(nav)
+		return
 	var caption: Label = nav.mounted_screen().find_child("IslandProgress", true, false) as Label
 	var completed: int = 1 if "resume" in OS.get_cmdline_user_args() else 0
 	if not _check(
@@ -83,6 +86,9 @@ func _verify() -> void:
 	var state: Dictionary = save.committed_view().sections.progress.by_lang.pl
 	if not _check(state.current_slot == 2 and state.stars == 1, "Touch solve saves Level 1"):
 		return
+	var notice: Label = level.find_child("NextIslandNotice", true, false) as Label
+	if not _check(notice != null and not notice.visible, "Ordinary level gives no island unlock"):
+		return
 	level.continue_button.pressed.emit()
 	if not _check(
 		nav.level_slot() == 2 and _art_matches(nav, SAMPLE_BACKGROUNDS[2]),
@@ -108,6 +114,36 @@ func _has_map(nav: Node) -> bool:
 		return false
 	var grid: GridContainer = screen.find_child("IslandMap", true, false) as GridContainer
 	return grid != null and grid.get_child_count() == 4
+
+
+func _verify_boundary(nav: Node) -> void:
+	if not _check(nav.level_slot() == 25, "Boundary test requires a saved Level 25"):
+		return
+	_button(nav, "Play").pressed.emit()
+	var level: Node = nav.mounted_screen()
+	var caption: Label = level.find_child("IslandContext", true, false) as Label
+	var notice: Label = level.find_child("NextIslandNotice", true, false) as Label
+	if not _check(
+		(
+			caption != null
+			and caption.text.ends_with("25 / 25")
+			and notice != null
+			and not notice.visible
+		),
+		"Final island slot shows its position and no premature unlock"
+	):
+		return
+	var puzzle: RefCounted = level.controller.get_board().get_level()
+	await process_frame
+	for index: int in puzzle.word_count():
+		_swipe(level.wheel, puzzle, puzzle.word(index))
+	await process_frame
+	if _check(
+		notice.is_visible_in_tree() and notice.text.ends_with("Kwitnący Sad"),
+		"Successful boundary completion announces the next island"
+	):
+		print("Verified the next-island notice on Level 25")
+		quit()
 
 
 func _verify_pages(nav: Node) -> bool:
@@ -199,10 +235,10 @@ func _button(nav: Node, node_name: String) -> Button:
 	return nav.mounted_screen().find_child(node_name, true, false) as Button
 
 
-func _swipe(wheel: Control, puzzle: RefCounted) -> void:
+func _swipe(wheel: Control, puzzle: RefCounted, answer: String = "") -> void:
 	var used: PackedInt32Array = []
 	var positions: PackedVector2Array = []
-	for letter: String in puzzle.word(0):
+	for letter: String in puzzle.word(0) if answer.is_empty() else answer:
 		for tile: int in puzzle.tile_count():
 			if puzzle.tile_letter(tile) == letter and tile not in used:
 				used.append(tile)
