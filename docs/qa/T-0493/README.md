@@ -11,7 +11,13 @@ The 202-island map advances in blocks of 50 after Level 100, starting with 101â€
 
 ## Build and verify
 
-Follow the ranked content staging instructions in [T-0492](../T-0492/README.md#rebuild-the-qa-apk). In the disposable checkout, copy this task's `art/` files into the same `game/assets/art/qa-campaign/` directory alongside the T-0492 art files. Run `tools/android_debug_build.py` with the pinned SDK, JDK and Godot templates. The catalog is selected in debug builds when its hash matches the loaded ranked manifest and all map resources are available.
+Use the ranked Polish archive produced by T-0491. After extracting it, stage a disposable project with the command below. It checks the campaign and artwork catalog before copying them into a clean project.
+
+```sh
+python3 tools/stage_island_qa.py --content /path/to/ranked/content/pl --output /path/to/new-preview
+```
+
+In the staged directory, run `python3 tools/android_debug_build.py` with the pinned SDK, JDK and Godot templates. The catalog is selected in debug builds when its hash matches the loaded ranked manifest and all map resources are available.
 
 From the code checkout, run the following with the resulting Android debug resource ZIP. The second run uses the same profile and verifies the freshly saved Level 2.
 
