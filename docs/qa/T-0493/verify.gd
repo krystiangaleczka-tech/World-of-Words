@@ -38,6 +38,12 @@ func _verify() -> void:
 	OS.low_processor_usage_mode = false
 	if not _transition_done:
 		await nav.transition_finished
+	var caption: Label = nav.mounted_screen().find_child("IslandProgress", true, false) as Label
+	var completed: int = 1 if "resume" in OS.get_cmdline_user_args() else 0
+	if not _check(
+		caption.text.ends_with("%d / 25" % completed), "Active island shows saved progress"
+	):
+		return
 	if not _verify_pages(nav):
 		return
 	if "resume" in OS.get_cmdline_user_args():
