@@ -71,10 +71,6 @@ func _finish_boot() -> void:
 		):
 			debug_tools.diagnostics = _debug_diagnostics
 		Nav.configure(Save, Config, Content, debug_tools)
-		var overlay: CanvasLayer = load("res://features/debug/performance_overlay.gd").new()
-		overlay.name = "PerformanceOverlay"
-		overlay.configure(Audio.get_clock(), Nav)
-		add_child(overlay)
 
 
 func _exit_tree() -> void:

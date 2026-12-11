@@ -32,6 +32,8 @@ var _pulse: Tween
 var _already_marker: Badge
 var _already: bool = false
 var _shown_full: bool = false
+## Round HUD variant sized like the neighbouring icon buttons.
+var compact: bool = false
 
 
 ## @api Invalid configuration preserves all displayed state and active work.
@@ -76,14 +78,21 @@ func _full() -> bool:
 
 
 func _build_content() -> void:
-	_gift = CatalogSurface.icon(GIFT, Tokens.Space.XL)
+	_gift = CatalogSurface.icon(GIFT, Tokens.Space.L if compact else Tokens.Space.XL)
 	column.add_child(_gift)
 	super._build_content()
+	if compact:
+		for side: String in ["left", "right", "top", "bottom"]:
+			_margin.add_theme_constant_override("margin_" + side, Tokens.Space.S)
+		column.add_theme_constant_override("separation", Tokens.Space.XS / 2)
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.theme_type_variation = &"Numeric"
 	_progress = CatalogProgressBar.new()
 	_progress.tint = &"bonus"
 	column.add_child(_progress)
 	_progress.set_value(_ratio(), false)
+	_progress.visible = not compact
 	_already_marker = Badge.new()
 	_already_marker.text_key = "ui.bonus.already"
 	_already_marker.visible = false
@@ -133,6 +142,11 @@ func _refresh_theme() -> void:
 	_refreshing = true
 	_title_label.add_theme_color_override("font_color", _palette(&"BONUS"))
 	_gift.modulate = _palette(&"BONUS")
+	if compact:
+		for variant: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			var round: StyleBoxFlat = get_theme_stylebox(variant).duplicate() as StyleBoxFlat
+			round.set_corner_radius_all(Tokens.Touch.MIN_TARGET)
+			add_theme_stylebox_override(variant, round)
 	if _full() or highlighted or _already:
 		for variant: String in ["normal", "hover"]:
 			var box: StyleBoxFlat = get_theme_stylebox(variant).duplicate() as StyleBoxFlat

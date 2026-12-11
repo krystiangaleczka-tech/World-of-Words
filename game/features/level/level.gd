@@ -742,13 +742,8 @@ func _layout_play_area() -> void:
 		> width
 	)
 	_action_spacer.visible = not _actions.vertical
-	var bonus_height: float = (
-		p2_hud.meter.get_combined_minimum_size().y + Tokens.Space.S
-		if p2_hud != null and is_instance_valid(p2_hud.meter) and p2_hud.meter.visible
-		else 0.0
-	)
 	var rectangles: Dictionary[StringName, Rect2] = BoardView.play_area_rects(
-		available - Vector2(0, bonus_height),
+		available,
 		layout_class,
 		preview.get_combined_minimum_size().y,
 		0 if p2_hud != null else _actions.get_combined_minimum_size().y
@@ -756,22 +751,28 @@ func _layout_play_area() -> void:
 	if rectangles.is_empty() or rectangles[&"wheel"].size.x <= 0:
 		wheel.visible = false
 		return
-	for key: StringName in [&"preview", &"actions", &"wheel"]:
-		if rectangles.has(key):
-			rectangles[key].position.y += bonus_height
 	wheel.visible = true
+	if p2_hud != null:
+		# Board owns the whole band between the top bar and the wheel; the word
+		# preview floats in the empty centre of the wheel instead of its own band.
+		var ring: Rect2 = rectangles[&"wheel"]
+		var lane: Rect2 = rectangles[&"board"]
+		rectangles[&"board"] = Rect2(
+			Vector2(lane.position.x, Tokens.Space.L),
+			Vector2(lane.size.x, maxf(0, ring.position.y - Tokens.Space.L * 2))
+		)
+		preview.compact = true
+		var chip: Vector2 = preview.get_combined_minimum_size()
+		chip.x = minf(ring.size.x * 0.6, chip.x + Tokens.Space.M * 2)
+		rectangles[&"preview"] = Rect2(ring.get_center() - chip / 2, chip)
+		if preview.get_index() < wheel.get_index():
+			_area.move_child(preview, wheel.get_index())
 	board_view.position = rectangles[&"board"].position
 	board_view.size = rectangles[&"board"].size
 	preview.position = rectangles[&"preview"].position
 	preview.size = rectangles[&"preview"].size
 	_actions.position = rectangles[&"actions"].position
 	_actions.size = rectangles[&"actions"].size
-	if coaches != null:
-		var diameter: float = minf(rectangles[&"wheel"].size.x, Tokens.Layout.WHEEL_MIN)
-		rectangles[&"wheel"].position += Vector2(
-			(rectangles[&"wheel"].size.x - diameter) / 2, rectangles[&"wheel"].size.y - diameter
-		)
-		rectangles[&"wheel"].size = Vector2.ONE * diameter
 	wheel.position = rectangles[&"wheel"].position
 	wheel.size = rectangles[&"wheel"].size
 	if p2_hud != null and is_instance_valid(p2_hud.reveal):

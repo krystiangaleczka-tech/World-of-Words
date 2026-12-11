@@ -20,6 +20,8 @@ var _kind: int = -1
 var _cue: Label
 var _copy: LevelCopy = LevelCopy.new()
 var _bubble: StyleBoxFlat = StyleBoxFlat.new()
+## Pill sized to the word alone; feedback caption floats just above it.
+var compact: bool = false
 var _tween: Tween
 var _offset_x: float = 0.0:
 	set(value):
@@ -202,7 +204,16 @@ func _layout_cue() -> void:
 	var word_height: float = get_theme_font(&"font", &"Preview").get_height(
 		get_theme_font_size(&"font_size", &"Preview")
 	)
-	if is_instance_valid(_cue):
+	if is_instance_valid(_cue) and compact:
+		vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if not has_theme_font_size_override(&"font_size"):
+			add_theme_font_size_override(&"font_size", Tokens.Type.SUBTITLE)
+		word_height = get_theme_font(&"font", &"Preview").get_height(Tokens.Type.SUBTITLE)
+		_cue.size.x = size.x
+		_cue.size.y = _cue.get_minimum_size().y
+		_cue.position = Vector2(0, -_cue.size.y - Tokens.Space.XS)
+		custom_minimum_size.y = word_height + Tokens.Space.S
+	elif is_instance_valid(_cue):
 		_cue.position = Vector2(0, word_height + Tokens.Space.XS)
 		_cue.size.x = size.x
 		_cue.size.y = _cue.get_minimum_size().y

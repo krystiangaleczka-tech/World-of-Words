@@ -144,13 +144,13 @@ class Layout:
 	const COMPACT_MAX_ASPECT: float = 1.95
 	const MAX_CONTENT_WIDTH: int = 1080
 	const TOP_BAR_H: int = 144
-	const WHEEL_WIDTH_RATIO: float = 0.66
-	const WHEEL_COMPACT_RATIO: float = 0.62
+	const WHEEL_WIDTH_RATIO: float = 0.80
+	const WHEEL_COMPACT_RATIO: float = 0.80
 	const WHEEL_MIN: int = 450
-	const WHEEL_MAX: int = 800
-	const GRID_MIN_RATIO: float = 0.42
+	const WHEEL_MAX: int = 920
+	const GRID_MIN_RATIO: float = 0.30
 	const CELL_MIN: int = 64
-	const CELL_MAX: int = 150
+	const CELL_MAX: int = 180
 	const SHEET_MAX_RATIO: float = 0.85
 	# Retained P1 contract: ring/tile geometry, connector, selection and feedback cues.
 	const WHEEL_RING_RATIO: float = 0.35

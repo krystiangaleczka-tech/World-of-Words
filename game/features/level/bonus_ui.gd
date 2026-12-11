@@ -75,6 +75,7 @@ func _refresh() -> void:
 		_host.p2_hud.meter.visible
 		and _host.paid_bindings_ready()
 		and not _host.controller.is_complete()
+		and _host.p2_hud.meter.count >= _host.p2_hud.meter.target
 	)
 	summary.text = tr("level.bonus.reward") % [_chests, _coins]
 

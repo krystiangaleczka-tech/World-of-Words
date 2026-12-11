@@ -80,6 +80,7 @@ func mount(
 	number.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_controls = [home, settings, coins, number]
 	meter = BonusMeter.new()
+	meter.compact = true
 	meter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_area.add_child(meter)
 	hint = hint_control
@@ -255,12 +256,12 @@ func refresh() -> void:
 func layout(available: Vector2, wheel_rect: Rect2, board_rect: Rect2) -> void:
 	var left: float = (available.x - minf(available.x, Tokens.Layout.MAX_CONTENT_WIDTH)) / 2
 	var right: float = available.x - left
-	meter.position = Vector2(left, board_rect.end.y + Tokens.Space.S)
-	meter.size = Vector2(
-		maxf(_meter_width, meter.get_combined_minimum_size().x), meter.get_combined_minimum_size().y
-	)
 	for button: Control in [shuffle, hint, reveal]:
 		button.size = button.get_combined_minimum_size()
+	var side: float = maxf(reveal.size.x, reveal.size.y)
+	var meter_minimum: Vector2 = meter.get_combined_minimum_size()
+	meter.size = Vector2.ONE * maxf(side, maxf(meter_minimum.x, meter_minimum.y))
+	meter.position = Vector2(left, wheel_rect.position.y)
 	shuffle.position = Vector2(left, wheel_rect.end.y - shuffle.size.y)
 	hint.position = Vector2(right - hint.size.x, wheel_rect.end.y - hint.size.y)
 	reveal.position = Vector2(right - reveal.size.x, wheel_rect.position.y)
