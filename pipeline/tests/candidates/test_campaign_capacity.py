@@ -3,7 +3,6 @@
 import json
 from collections import Counter
 from dataclasses import FrozenInstanceError
-from pathlib import Path
 
 import pytest
 from wordgame_pipeline.candidates.campaign_capacity import (
@@ -13,8 +12,9 @@ from wordgame_pipeline.candidates.campaign_capacity import (
 from wordgame_pipeline.candidates.core import WordIndex
 from wordgame_pipeline.config import load_config
 
-ROOT = Path(__file__).resolve().parents[2]
-REPO = ROOT.parent
+from pipeline.tests.p1_snapshot import PIPELINE, REPO
+
+ROOT = PIPELINE
 CONFIG = load_config(ROOT, "pl")
 
 

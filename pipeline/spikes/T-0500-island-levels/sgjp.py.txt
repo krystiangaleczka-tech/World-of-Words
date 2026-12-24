@@ -1,0 +1,33 @@
+import morfeusz2, itertools, json
+from collections import Counter
+AL="AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ"
+m=morfeusz2.Morfeusz(dict_name='sgjp',generate=False,case_handling=morfeusz2.IGNORE_CASE,praet='composite')
+SKIP={'ign','brev','xxx','romandig','dig','interp','frag','ger_'}
+def analyses(w):
+    r=m.analyse(w.lower()); ends=max(b for _,b,_ in r); out=[]
+    for a,b,i in r:
+        if a==0 and b==ends:
+            f,l,t,n,q=i
+            if t.split(':')[0] in SKIP: continue
+            if l.split(':')[0]!=l.split(':')[0].lower(): n=['nazwa_wlasna']
+            out.append((l.split(':')[0].upper(),t,tuple(n) or ('nazwa_pospolita',),tuple(q)))
+    return out
+cache={}
+def status(w):
+    """None=not a word; 'banned' vulgar/proper only; 'ok'"""
+    if w in cache: return cache[w]
+    a=analyses(w); s=None
+    if a:
+        if any('wulg' in q for x in a for q in x[3]): s='banned'
+        elif any(set(x[2])<={'nazwa_pospolita'} for x in a): s='ok'
+        else: s='banned'
+    cache[w]=s; return s
+# trie-free enumeration over multisets
+def formable(letters):
+    seen=set()
+    for k in range(3,len(letters)+1):
+        for p in set(itertools.permutations(letters,k)):
+            seen.add(''.join(p))
+    return seen
+def pool(letters):
+    return sorted(w for w in formable(letters) if status(w)=='ok')

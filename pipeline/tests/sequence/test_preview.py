@@ -13,8 +13,10 @@ from wordgame_pipeline.scoring.features import FEATURE_NAMES
 from wordgame_pipeline.sequence.curve import CurveConfig
 from wordgame_pipeline.sequence.preview import preview
 
+from pipeline.tests.p1_snapshot import CONTENT
+
 ROOT = Path(__file__).resolve().parents[2]
-PACK = next((ROOT.parent / "game/content/pl/packs").glob("*.json"))
+PACK = CONTENT / "pl/packs/c-0001-0065.json"
 
 
 def request(total=17):

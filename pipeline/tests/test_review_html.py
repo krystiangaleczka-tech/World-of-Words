@@ -1,11 +1,12 @@
 import copy
 from html.parser import HTMLParser
-from pathlib import Path
 
 import pytest
 from wordgame_pipeline.familiarity_report import build_report
 from wordgame_pipeline.p1 import read_json
 from wordgame_pipeline.review_html import render_review
+
+from pipeline.tests.p1_snapshot import CONTENT, PIPELINE
 
 
 class Page(HTMLParser):
@@ -87,8 +88,7 @@ def test_faithful_grid_wheel_states_and_nonmutation() -> None:
 
 
 def test_actual_campaign_all_levels_words_and_receipts() -> None:
-    root = Path(__file__).parents[1]
-    content = root.parent / "game/content"
+    root, content = PIPELINE, CONTENT
     report = build_report(root, content, root / "reviews/pl/familiarity.csv")
     manifest = read_json(content / "pl/manifest.json")
     levels = {

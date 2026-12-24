@@ -45,7 +45,7 @@ def test_too_many_columns_and_insufficient_grid_share_fail():
         validate_compact_grid(
             {"w": 1, "h": 1},
             area_width=1000,
-            area_height=200,
+            area_height=170,
             body_height=600,
             tokens=tokens,
         )

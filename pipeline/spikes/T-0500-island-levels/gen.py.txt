@@ -1,0 +1,34 @@
+import json,sys,random,hashlib,csv
+from collections import Counter,defaultdict
+sys.path.insert(0,'/home/claude/world-of-words/pipeline/src')
+from wordgame_pipeline.grid.builder import build_grid,SearchOptions
+from wordgame_pipeline.grid.geometry import validate_geometry
+from valid import *
+from lvl import kind
+R='/home/claude/world-of-words/'
+BAN=set(open('ban.txt').read().split())
+OK=set(open('ok.txt').read().split())
+base=json.load(open(R+'game/content/pl/packs/c-0001-0065.json'))['levels']
+ev={r['word']:r['tier'] for r in json.load(open(R+'pipeline/content-evidence/pl.json'))['records']}
+TH={'N':70,'A':90,'V':90,'D':110,'P':90,'O':400}
+TH2={'N':35,'A':50,'V':50,'D':90,'P':50,'O':400}
+def lvl_ok(w,TH=TH):
+    if w in BAN: return False
+    if w in OK: return True
+    if w not in lex or not valid(w): return False
+    if any(set(x[2])!={'nazwa_pospolita'} and rows[w]<400 for x in analyses(w)): return False   # also a name: only very common
+    k=kind(w); a=rows[w]
+    if k not in TH: return False
+    if len(w)==3 and a<(160 if TH['N']==70 else 110): return False
+    return a>=TH[k]
+LW=sorted(w for w in lex if 3<=len(w)<=7 and lvl_ok(w))
+print('level words',len(LW),Counter(len(w) for w in LW))
+sig=lambda w:''.join(sorted(w))
+def sub(a,b): return not (Counter(a)-Counter(b))
+byl=defaultdict(list)
+for w in LW: byl[len(w)].append(w)
+LW2=sorted(w for w in lex if 3<=len(w)<=7 and lvl_ok(w,TH2))
+print('level words 2',len(LW2))
+def formables(letters,L=LW):
+    c=Counter(letters); return [w for w in L if len(w)<=len(letters) and not(Counter(w)-c)]
+def seed_for(s): return int.from_bytes(hashlib.sha256(s.encode()).digest()[:8],'big')>>1

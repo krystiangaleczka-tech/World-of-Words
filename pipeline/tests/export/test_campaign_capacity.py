@@ -90,9 +90,12 @@ def test_schema_rejects_unsafe_or_nonconforming_pack_paths(bad_filename: str) ->
         )
 
 
-def test_shipped_legacy_manifest_remains_schema_compatible() -> None:
+def test_legacy_and_shipped_manifests_stay_schema_compatible() -> None:
     import json
 
-    manifest = json.loads((PIPELINE.parent / "game/content/pl/manifest.json").read_text())
-    SchemaRegistry(PIPELINE).validate_schema("manifest", manifest)
-    assert manifest["packs"][0]["file"] == pack_filename(1, 65)
+    legacy = PIPELINE / "tests/fixtures/p1/game/content/pl/manifest.json"
+    shipped = PIPELINE.parent / "game/content/pl/manifest.json"
+    for path, last in ((legacy, 65), (shipped, 100)):
+        manifest = json.loads(path.read_text())
+        SchemaRegistry(PIPELINE).validate_schema("manifest", manifest)
+        assert manifest["packs"][0]["file"] == pack_filename(1, last)

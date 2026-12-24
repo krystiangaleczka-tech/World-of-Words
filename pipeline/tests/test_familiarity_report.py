@@ -10,8 +10,7 @@ from wordgame_pipeline.config import canonical_bytes
 from wordgame_pipeline.content import digest
 from wordgame_pipeline.familiarity_report import build_report, main
 
-PIPELINE = Path(__file__).parents[1]
-REPO = PIPELINE.parent
+from pipeline.tests.p1_snapshot import CONTENT, PIPELINE, REPO
 
 
 @pytest.fixture
@@ -159,7 +158,15 @@ def test_cli_canonical_stdout_and_errors(workspace: tuple, capsys: pytest.Captur
 
 def test_module_entrypoint() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "wordgame_pipeline.familiarity_report"],
+        [
+            sys.executable,
+            "-m",
+            "wordgame_pipeline.familiarity_report",
+            "--root",
+            str(PIPELINE),
+            "--content-root",
+            str(CONTENT),
+        ],
         cwd=REPO,
         capture_output=True,
         check=False,

@@ -1,0 +1,32 @@
+import pickle,random
+rows,lex=pickle.load(open('lex.pkl','rb'))
+BADLAB={'wulg.','daw.','przest.','rzad.','pot.','slang.','środ.','reg.','pogard.','obraź.','gwar.','hist.','zool.','bot.','med.','chem.','mors.','jęz.','muz.','mat.','fiz.','biol.','geogr.','geol.','bibl.','rel.','sport.','spec.','karc.','inform.','astr.','ekon.','filoz.','praw.','łow.','archit.','poet.','książk.','żart.','iron.','euf.','posp.','etn.','psych.','wojsk.','techn.'}
+from collections import Counter
+labs=Counter(q for w,(a,an) in lex.items() for x in an for q in x[3]); 
+def common(n): return set(n)<={'nazwa_pospolita'} 
+def kind(w):
+    arf,ans=lex[w]
+    k=None
+    hard=[x for x in ans if set(x[3])&{'wulg.'}]
+    if hard: return None
+    for l,t,n,q in ans:
+        if not common(n): continue
+        if set(q)&{'daw.','przest.','rzad.','pogard.','obraź.','gwar.','środ.','reg.'}: continue
+        p=t.split(':')
+        if p[0]=='subst' and l==w and 'nom' in p[2]: return 'N'
+        if p[0]=='adj' and l==w: k=k or 'A'
+        elif p[0]=='inf' : k=k or 'V'
+        elif p[0]=='adv' and l==w: k=k or 'D'
+        elif p[0]=='subst' and p[1]=='pl' and 'nom' in p[2]: k=k or 'P'
+        elif p[0] in('num','ppron3','ppron12','comp','conj','part','prep','pred'): k=k or 'O'
+        else: k=k or 'x'
+    return k
+if __name__=='__main__':
+    print(labs.most_common(40))
+    K={w:kind(w) for w in lex}
+    print(Counter(K.values()))
+    random.seed(4)
+    for lo,hi in((15,30),(30,60),(60,120),(120,300),(300,99999999)):
+        for kk in 'NPAVDx':
+            ws=[w for w in lex if lo<=lex[w][0]<hi and K[w]==kk]
+            print(lo,kk,len(ws),' '.join(random.sample(ws,min(28,len(ws)))))

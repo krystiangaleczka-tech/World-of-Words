@@ -1,0 +1,13 @@
+import json,hashlib
+d=json.load(open('/home/claude/work/final.json'))
+ban=hashlib.sha256(open('/home/claude/work/ban.txt','rb').read()).hexdigest()
+def lv(l): return {'letters':''.join(l['letters']),'words':[[p['w'],p['x'],p['y'],p['dir']] for p in l['words']]}
+D=['river-valley','blossom-orchard','woodland-lake','golden-foothills','amber-river','evening-orchard','dusk-lake','heather-hills','moonlit-valley','firefly-orchard','starry-lake','silver-foothills','snowy-valley','frosted-orchard','frozen-lake','sky-summits']
+R=['morning-sky','amber-sky','starry-sky','winter-sky']
+out={'schema_version':1,'lang':'pl','first_slot':16,
+ 'word_source':{'validity':'SGJP common-noun and inflected forms (Morfeusz 2 1.99.15, BSD-2-Clause)','commonness':'KWJP100 ARF (CC-BY-4.0), pinned in sources/annotation-pl.json','known_wheels':'words formable from the 65 P1 wheels keep the SJP.PL answer','status':'pending-sjp-cross-check'},
+ 'regions':R,'islands':D,'levels_per_island':25,'pieces':5,
+ 'campaign':[lv(l) for l in d['campaign']],'daily':[lv(l) for l in d['daily']],
+ 'words':{'level_ok':sorted(w for w,t in d['words'].items() if t=='level_ok'),'bonus_ok':sorted(w for w,t in d['words'].items() if t=='bonus_ok')}}
+raw=json.dumps(out,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n'
+open('/home/claude/world-of-words/pipeline/content-inputs/pl-islands.json','w').write(raw); print(len(raw))
