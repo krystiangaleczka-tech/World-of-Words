@@ -1,0 +1,44 @@
+keys,pl,en
+daily.main.title,Zagadka dnia,Daily puzzle
+daily.main.back,Wróć,Back
+daily.main.play,Zagraj dzisiejszą,Play today's puzzle
+daily.main.resume,Dokończ dzisiejszą,Finish today's puzzle
+daily.main.done,Wróć jutro po następną,Come back tomorrow
+daily.main.reward,Nagroda: %d monet,Reward: %d coins
+daily.main.previous_month,Poprzedni miesiąc,Previous month
+daily.main.next_month,Następny miesiąc,Next month
+daily.main.month_title,%s %d,%s %d
+daily.streak.title,Seria,Streak
+daily.streak.freezes,Ochrona serii,Streak shields
+daily.streak.info,Opuszczony dzień zużywa jedną ochronę zamiast przerywać serię.,A missed day uses one shield instead of ending the streak.
+daily.month.progress,Ukończone dni: %d / %d,Completed days: %d / %d
+daily.month.complete,Cały miesiąc ukończony! Pocztówka miesiąca jest Twoja.,The whole month is complete! This month's postcard is yours.
+daily.day.done,Ukończona,Completed
+daily.day.frozen,Seria ochroniona,Streak protected
+daily.day.today,Dzisiaj,Today
+daily.day.missed,Nieukończona,Not completed
+daily.day.future,Jeszcze przed Tobą,Still to come
+daily.complete.title,Zagadka rozwiązana!,Puzzle solved!
+daily.complete.streak,Dni z rzędu,Days in a row
+daily.complete.continue,Wróć do kalendarza,Back to the calendar
+daily.puzzle.unavailable,Zagadka jest teraz niedostępna. Spróbuj ponownie.,The puzzle is unavailable now. Try again.
+daily.puzzle.not_enough,Za mało monet na podpowiedź.,Not enough coins for a hint.
+daily.month.m1,Styczeń,January
+daily.month.m2,Luty,February
+daily.month.m3,Marzec,March
+daily.month.m4,Kwiecień,April
+daily.month.m5,Maj,May
+daily.month.m6,Czerwiec,June
+daily.month.m7,Lipiec,July
+daily.month.m8,Sierpień,August
+daily.month.m9,Wrzesień,September
+daily.month.m10,Październik,October
+daily.month.m11,Listopad,November
+daily.month.m12,Grudzień,December
+daily.weekday.d0,Pn,Mo
+daily.weekday.d1,Wt,Tu
+daily.weekday.d2,Śr,We
+daily.weekday.d3,Cz,Th
+daily.weekday.d4,Pt,Fr
+daily.weekday.d5,So,Sa
+daily.weekday.d6,Nd,Su

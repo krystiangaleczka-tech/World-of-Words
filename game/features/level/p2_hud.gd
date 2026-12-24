@@ -147,6 +147,8 @@ func enable_island_home(island: CampaignIslands.Island) -> void:
 		_island_label = CatalogSurface.label(&"Caption")
 		_island_label.name = "IslandContext"
 		_island_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_island_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_island_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_host.body.add_child(_island_label)
 		_host.body.move_child(_island_label, bar.get_index() + 1)
 	refresh()
@@ -163,21 +165,20 @@ func refresh() -> void:
 			control.visible = false
 		return
 	bar.visible = true
+	number.add_theme_stylebox_override("normal", CatalogSurface.glass(_host))
+	if _island_label != null:
+		_island_label.add_theme_stylebox_override("normal", CatalogSurface.glass(_host))
 	var wallet: Dictionary = _economy.snapshot()
 	number.text = tr("level.hud.level_n") % _slot
 	if _island != null:
 		_island_label.text = (
 			tr("level.hud.island")
-			% [
-				tr(_island.theme.name_key),
-				_slot - _island.first + 1,
-				_island.last - _island.first + 1
-			]
+			% [tr(_island.name_key), _slot - _island.first + 1, _island.last - _island.first + 1]
 		)
 		_island_label.show()
 	var leading: Array[Control] = []
 	var trailing: Array[Control] = []
-	if _island != null or _unlocked("journey"):
+	if _slot != 1 and (_island != null or _unlocked("journey")):
 		leading.append(home)
 	leading.append(number)
 	if _unlocked("hint"):
@@ -187,21 +188,7 @@ func refresh() -> void:
 	bar.configure(leading, "", trailing)
 	if coins.value != wallet.coins or coins.text.is_empty():
 		coins.set_value(wallet.coins)
-	coins.custom_minimum_size.x = (
-		Tokens.Touch.MIN_TARGET
-		+ Tokens.Space.S
-		+ (
-			coins
-			. get_theme_font("font")
-			. get_string_size(
-				str(wallet.coins),
-				HORIZONTAL_ALIGNMENT_LEFT,
-				-1,
-				coins.get_theme_font_size("font_size")
-			)
-			. x
-		)
-	)
+	coins.fit_value()
 	meter.visible = _unlocked("bonus_meter")
 	var target: int = _config.get_int(&"bonus.chest.words_required")
 	if meter.target != target:
@@ -253,7 +240,7 @@ func refresh() -> void:
 	reveal.disabled = not _can_act.call()
 
 
-func layout(available: Vector2, wheel_rect: Rect2, board_rect: Rect2) -> void:
+func layout(available: Vector2, wheel_rect: Rect2, _board_rect: Rect2) -> void:
 	var left: float = (available.x - minf(available.x, Tokens.Layout.MAX_CONTENT_WIDTH)) / 2
 	var right: float = available.x - left
 	for button: Control in [shuffle, hint, reveal]:

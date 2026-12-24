@@ -145,6 +145,7 @@ func _refresh_theme() -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.set_corner_radius_all(Tokens.Radius.FULL)
+		style.corner_detail = Tokens.Ceramic.CORNER_DETAIL
 		style.content_margin_left = Tokens.Space.M + _ad_space()
 		style.content_margin_right = Tokens.Space.M
 		style.content_margin_top = Tokens.Space.S

@@ -21,6 +21,7 @@ static func entries() -> Array[Dictionary]:
 		{"id": &"godot-copyrights", "notice": JSON.stringify(Engine.get_copyright_info(), "\t")},
 		{"id": &"godot-licenses", "notice": "\n\n".join(license_notices)},
 		{"id": &"inter", "notice": String(FONT.get_meta(&"ofl_notice"))},
+		{"id": &"fraunces", "notice": String(FONT.get_meta(&"fraunces_ofl_notice"))},
 		{"id": &"lucide", "notice": String(ICONS.get_meta(&"license_notice"))},
 		{"id": &"audio", "notice": String(AUDIO.get_meta(&"notice"))},
 		{"id": &"pl-sources", "notice": String(CONTENT.get_meta(&"notice"))}

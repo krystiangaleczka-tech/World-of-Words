@@ -246,25 +246,25 @@ func test_invalid_or_replaced_bindings_fail_closed() -> void:
 	assert_eq(host.status_label.text, host.tr("level.tool.unavailable"))
 
 
-func test_unaffordable_no_provider_options_and_offline_shop_use_one_sheet() -> void:
+func test_unaffordable_without_provider_explains_how_to_earn_in_one_sheet() -> void:
 	wallet(0, 0, 0)
 	var host: LevelScreen = screen()
 	await wait_process_frames(2)
 	host.hint_button.pressed.emit()
 	var ui: LevelPaidTools = host.paid_tools_ui
 	assert_true(ui.modal_open())
-	assert_true(ui.watch_ad.disabled)
-	assert_eq(ui.message.text, host.tr("level.hint.ad_unavailable"))
-	assert_false(ui.get_coins.disabled)
+	assert_false(ui.watch_ad.is_visible_in_tree(), "no provider, no dead ad button")
+	assert_eq(ui.sheet.title_key, "shop.earn.title")
+	var guides: Array[Node] = ui.sheet.find_children("*", "EarnGuide", true, false)
+	assert_eq(guides.size(), 1)
+	assert_eq(guides[0].get_child_count(), EarnGuide.ROWS.size())
 	var identity: int = ui.sheet.get_instance_id()
-	ui.get_coins.grab_focus()
-	for down: bool in [true, false]:
-		var action: InputEventAction = InputEventAction.new()
-		action.action = &"ui_accept"
-		action.pressed = down
-		host.get_viewport().push_input(action)
+	assert_true(ui.sheet.close())
+	await wait_process_frames(2)
+	host.p2_hud.coins.action_requested.emit(&"coins")
+	assert_true(ui.modal_open())
 	assert_eq(ui.sheet.get_instance_id(), identity)
-	assert_eq(ui.sheet.title_key, "shop.sheet.title")
+	assert_eq(ui.sheet.title_key, "shop.earn.title")
 	assert_true(host.controller.get_board().revealed_cells().is_empty())
 	assert_true(ui.sheet.close())
 	await wait_process_frames(2)
@@ -396,7 +396,7 @@ func test_native_twelve_case_options_geometry_touch_labels_and_scroll() -> void:
 		for pseudo: bool in [false, true]:
 			for hc: bool in [false, true]:
 				TranslationServer.pseudolocalization_enabled = pseudo
-				var host: LevelScreen = screen(null, dimensions)
+				var host: LevelScreen = screen(provider(&"reward", false).service, dimensions)
 				host.theme = load(
 					(
 						"res://ui/theme/generated/theme_hc_130.tres"
@@ -416,7 +416,6 @@ func test_native_twelve_case_options_geometry_touch_labels_and_scroll() -> void:
 					assert_true(
 						Rect2(Vector2.ZERO, Vector2(dimensions)).encloses(action.get_global_rect())
 					)
-				assert_true(ui.watch_ad.disabled)
 				assert_eq(ui.watch_ad.badge, &"ad")
 				assert_false(ui.message.text.is_empty())
 				assert_gte(

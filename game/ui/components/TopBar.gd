@@ -12,6 +12,11 @@ signal fits_changed(value: bool)
 	set(value):
 		transparent = value
 		_refresh_theme()
+## @api Readable title pill for screens drawn over painted landscapes.
+@export var glass_title: bool = false:
+	set(value):
+		glass_title = value
+		_refresh_theme()
 var leading: Array[Control]:
 	get:
 		return _leading.duplicate()
@@ -123,6 +128,14 @@ func _layout_slots() -> void:
 	var room: float = maxf(size.x - (lane + Tokens.Space.S) * 2, 0)
 	_title.position = Vector2(lane + Tokens.Space.S, 0)
 	_title.size = Vector2(room, Tokens.Layout.TOP_BAR_H)
+	if glass_title:
+		var pill: Vector2 = _title.get_theme_font(&"font").get_string_size(
+			_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _title.get_theme_font_size(&"font_size")
+		)
+		pill = Vector2(minf(pill.x + Tokens.Space.M * 2 + Tokens.Space.XS, room), pill.y)
+		pill.y += Tokens.Space.XS * 2
+		_title.position += (_title.size - pill) / 2.0
+		_title.size = pill
 	var next_fits: bool = room > 0 and _title_height(room) <= Tokens.Layout.TOP_BAR_H
 	if fits != next_fits:
 		fits = next_fits
@@ -150,6 +163,8 @@ func _refresh_title() -> void:
 
 
 func _refresh_theme() -> void:
+	if _title != null and glass_title:
+		_title.add_theme_stylebox_override("normal", CatalogSurface.glass(self))
 	if _surface != null:
 		_surface.visible = not transparent
 		_surface.color = (

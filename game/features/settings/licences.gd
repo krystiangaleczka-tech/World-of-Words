@@ -10,6 +10,7 @@ const KEYS: Dictionary[StringName, String] = {
 	&"godot-copyrights": "settings.licences.copyrights",
 	&"godot-licenses": "settings.licences.third_party",
 	&"inter": "settings.licences.inter",
+	&"fraunces": "settings.licences.fraunces",
 	&"lucide": "settings.licences.lucide",
 	&"audio": "settings.licences.audio",
 	&"pl-sources": "settings.licences.sources"
@@ -28,6 +29,7 @@ var _index_scroll: int = 0
 
 func _ready() -> void:
 	super._ready()
+	apply_sky(&"day")
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.focus_mode = Control.FOCUS_ALL

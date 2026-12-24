@@ -14,6 +14,8 @@ const SAVE_SCRIPT: Script = preload("res://services/save.gd")
 const CONTENT_SCRIPT: Script = preload("res://services/content.gd")
 const PROGRESS_SCRIPT: Script = preload("res://services/progress.gd")
 
+## @api Painted island for this level; set before mounting. Null keeps the plain surface.
+var island: CampaignIslands.Island
 var coaches: FeatureCoaches
 var tutorial_ui: LevelTutorialUI
 var complete_ui: LevelCompleteUI
@@ -60,6 +62,7 @@ var _completion_layout: StringName = &""
 var _completion_waiting: bool = false
 var _completion_rest: Vector2 = Vector2.ZERO
 var _copy: LevelCopy = LevelCopy.new()
+var _celebration: Celebration
 
 
 func configure(
@@ -68,8 +71,6 @@ func configure(
 	_save = save
 	_content = content
 	_slot = slot
-	background = CampaignBackground.for_level(content, slot)
-	background_opacity = Tokens.LEVEL_ART_OPACITY
 	_event_bus = event_bus if event_bus != null else Events
 
 
@@ -99,6 +100,8 @@ func configure_offer_clock(clock: Clock) -> Error:
 func _ready() -> void:
 	super._ready()
 	_copy.register()
+	if island != null:
+		apply_island(island, island.background(_slot))
 	_create_hud()
 	_create_completion()
 	status_label = Label.new()
@@ -161,6 +164,9 @@ func _ready() -> void:
 		complete_ui.mount(self, _save, _p2_economy, _p2_config, _content, _slot, _navigation)
 	if coaches != null:
 		coaches.mount_level(_area)
+	_celebration = Celebration.new()
+	_celebration.name = "Celebration"
+	add_child(_celebration)
 	_refresh_hud()
 	set_process(false)
 	_layout_play_area()
@@ -358,40 +364,33 @@ func _connect_runtime() -> void:
 		and not p2_hud.meter.minimum_size_changed.is_connected(_layout_play_area)
 	):
 		p2_hud.meter.minimum_size_changed.connect(_layout_play_area, CONNECT_DEFERRED)
-	if not board_view.wave_finished.is_connected(_on_wave_finished):
-		board_view.wave_finished.connect(_on_wave_finished)
-	if not body.sort_children.is_connected(_start_completion_motion):
-		body.sort_children.connect(_start_completion_motion)
-	if not _area.resized.is_connected(_layout_play_area):
-		_area.resized.connect(_layout_play_area)
-	if not preview.minimum_size_changed.is_connected(_layout_play_area):
-		preview.minimum_size_changed.connect(_layout_play_area)
-	if not layout_class_changed.is_connected(_on_layout_class_changed):
-		layout_class_changed.connect(_on_layout_class_changed)
-	if not controller.state_changed.is_connected(_on_state_changed):
-		controller.state_changed.connect(_on_state_changed)
-	if not controller.result_ready.is_connected(_on_result):
-		controller.result_ready.connect(_on_result)
-	if not controller.completed.is_connected(_on_completed):
-		controller.completed.connect(_on_completed)
-	if not controller.persistence_failed.is_connected(_on_persistence_failed):
-		controller.persistence_failed.connect(_on_persistence_failed)
-	if not wheel.chain_changed.is_connected(_on_chain):
-		wheel.chain_changed.connect(_on_chain)
-	if not wheel.word_attempted.is_connected(_on_attempt):
-		wheel.word_attempted.connect(_on_attempt)
-	if not wheel.short_released.is_connected(_on_short_release):
-		wheel.short_released.connect(_on_short_release)
-	if not wheel.tile_added.is_connected(_on_tile):
-		wheel.tile_added.connect(_on_tile)
-	if not continue_button.pressed.is_connected(_on_continue):
-		continue_button.pressed.connect(_on_continue)
-	if not hint_button.pressed.is_connected(_on_hint):
-		hint_button.pressed.connect(_on_hint)
-	if not shuffle_button.pressed.is_connected(_on_shuffle):
-		shuffle_button.pressed.connect(_on_shuffle)
-	if not debug_button.pressed.is_connected(_on_debug):
-		debug_button.pressed.connect(_on_debug)
+	for link: Array in _links():
+		if not (link[0] as Signal).is_connected(link[1]):
+			(link[0] as Signal).connect(link[1])
+
+
+## Every runtime signal of this screen with its handler; connected and released together.
+func _links() -> Array[Array]:
+	return [
+		[board_view.letter_landed, _on_letter_landed],
+		[board_view.wave_finished, _on_wave_finished],
+		[body.sort_children, _start_completion_motion],
+		[_area.resized, _layout_play_area],
+		[preview.minimum_size_changed, _layout_play_area],
+		[layout_class_changed, _on_layout_class_changed],
+		[controller.state_changed, _on_state_changed],
+		[controller.result_ready, _on_result],
+		[controller.completed, _on_completed],
+		[controller.persistence_failed, _on_persistence_failed],
+		[wheel.chain_changed, _on_chain],
+		[wheel.word_attempted, _on_attempt],
+		[wheel.short_released, _on_short_release],
+		[wheel.tile_added, _on_tile],
+		[continue_button.pressed, _on_continue],
+		[hint_button.pressed, _on_hint],
+		[shuffle_button.pressed, _on_shuffle],
+		[debug_button.pressed, _on_debug]
+	]
 
 
 func _create_hud() -> void:
@@ -688,6 +687,12 @@ func _on_result(result: AttemptResult) -> void:
 				preview.pulse_already_target(bonus_label)
 
 
+func _on_letter_landed(cell: Vector2i) -> void:
+	_celebration.spark(
+		board_view.cell_global_position(cell), get_theme_color(&"PRIMARY", &"Palette")
+	)
+
+
 func _on_completed() -> void:
 	wheel.set_locked(true)
 	if Tokens.reduced_motion:
@@ -814,41 +819,16 @@ func _exit_tree() -> void:
 		p2_hud.meter.minimum_size_changed.disconnect(_layout_play_area)
 	_completion_waiting = false
 	_completion_start_pending = false
-	if body.sort_children.is_connected(_start_completion_motion):
-		body.sort_children.disconnect(_start_completion_motion)
 	if _completion_motion != null:
 		_completion_motion.kill()
 		_completion_motion = null
 		completion_layer.position = _completion_rest
-		completion_layer.modulate = Color.WHITE
-	if is_instance_valid(completion_layer):
-		completion_layer.modulate = Color.WHITE
-	if is_instance_valid(board_view) and board_view.wave_finished.is_connected(_on_wave_finished):
-		board_view.wave_finished.disconnect(_on_wave_finished)
-	if is_instance_valid(preview) and preview.minimum_size_changed.is_connected(_layout_play_area):
-		preview.minimum_size_changed.disconnect(_layout_play_area)
-	if layout_class_changed.is_connected(_on_layout_class_changed):
-		layout_class_changed.disconnect(_on_layout_class_changed)
-	if is_instance_valid(continue_button):
-		continue_button.pressed.disconnect(_on_continue)
-	if is_instance_valid(hint_button):
-		hint_button.pressed.disconnect(_on_hint)
-		shuffle_button.pressed.disconnect(_on_shuffle)
-		debug_button.pressed.disconnect(_on_debug)
-	if is_instance_valid(progress) and (controller == null or not controller.paid_pending()):
+	completion_layer.modulate = Color.WHITE
+	for link: Array in _links():
+		if (link[0] as Signal).is_connected(link[1]):
+			(link[0] as Signal).disconnect(link[1])
+	if is_instance_valid(progress) and not controller.paid_pending():
 		progress.unbind_board()
-	if is_instance_valid(_area) and _area.resized.is_connected(_layout_play_area):
-		_area.resized.disconnect(_layout_play_area)
-	if is_instance_valid(wheel):
-		wheel.chain_changed.disconnect(_on_chain)
-		wheel.word_attempted.disconnect(_on_attempt)
-		wheel.short_released.disconnect(_on_short_release)
-		wheel.tile_added.disconnect(_on_tile)
-	if is_instance_valid(controller):
-		controller.state_changed.disconnect(_on_state_changed)
-		controller.result_ready.disconnect(_on_result)
-		controller.completed.disconnect(_on_completed)
-		controller.persistence_failed.disconnect(_on_persistence_failed)
 	_copy.unregister()
 
 
@@ -857,6 +837,7 @@ func _on_wave_finished() -> void:
 		return
 	_completion_waiting = false
 	_show_completion()
+	_celebration.confetti()
 	if not Tokens.reduced_motion:
 		completion_layer.modulate.a = 0
 		_completion_start_pending = true

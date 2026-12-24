@@ -207,7 +207,8 @@ func test_actual_receipt_rewards_exclude_multiple_chests_and_postcard_is_committ
 		float(pieces) / b.config.get_int(&"meta.postcard.pieces")
 	)
 	assert_true(host.complete_ui.credits.text.contains(str(pieces)))
-	assert_true(host.complete_ui.message.visible)
+	assert_false(host.complete_ui.double_button.visible, "no provider, no dead offer")
+	assert_false(host.complete_ui.message.visible)
 	assert_true(host.complete_ui.double_button.disabled)
 
 

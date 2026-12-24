@@ -61,6 +61,11 @@ func regions() -> Array[Dictionary]:
 	return _regions.duplicate(true)
 
 
+## @api Independent ordered locations; the legacy campaign has one virtual record.
+func locations() -> Array[Dictionary]:
+	return _locations.duplicate(true)
+
+
 ## @api Return copied metadata without loading a level pack.
 func location_for_slot(slot: int) -> Dictionary:
 	return _lookup(_locations, slot)

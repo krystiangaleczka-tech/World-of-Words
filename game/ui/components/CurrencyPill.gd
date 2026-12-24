@@ -61,6 +61,22 @@ func _ready() -> void:
 	_refresh_theme()
 
 
+## @api Reserve the icon plus the whole target number; top bars never wrap or drop the glyph.
+func fit_value() -> void:
+	autowrap_mode = TextServer.AUTOWRAP_OFF
+	custom_minimum_size.x = (
+		Tokens.Touch.MIN_TARGET
+		+ Tokens.Space.S
+		+ (
+			get_theme_font("font")
+			. get_string_size(
+				str(_target), HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size")
+			)
+			. x
+		)
+	)
+
+
 ## @api Presentation clamps negatives; authoritative balances remain caller-owned integers.
 func set_value(next: int, animate: bool = true) -> void:
 	_cancel_count()

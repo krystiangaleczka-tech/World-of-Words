@@ -15,7 +15,8 @@ var state: State = State.EMPTY:
 		_base_state = value
 		queue_redraw()
 
-var _style: StyleBoxFlat = StyleBoxFlat.new()
+var _paint: CeramicPaint = CeramicPaint.new()
+var _ring: StyleBoxFlat = StyleBoxFlat.new()
 var _motion_speed: float = 1.0
 var _feedback: Tween
 var _base_state: State = State.EMPTY
@@ -127,51 +128,62 @@ func _draw() -> void:
 	var side: float = minf(size.x, size.y)
 	if side <= 0:
 		return
-	var highlighted: bool = state == State.HIGHLIGHTED
-	_style.bg_color = get_theme_color(&"CELL_EMPTY", &"Palette")
-	if state == State.HINTED:
-		_style.bg_color = get_theme_color(&"CELL_HINTED", &"Palette")
-	elif state != State.EMPTY:
-		_style.bg_color = get_theme_color(&"CELL_FILLED", &"Palette")
-	_style.border_color = (
-		get_theme_color(&"PRIMARY", &"Palette")
-		if highlighted
-		else get_theme_color(&"STROKE", &"Palette")
+	var rect: Rect2 = Rect2(Vector2.ZERO, size)
+	var radius: float = side * Tokens.Radius.CELL_RATIO
+	var high_contrast: bool = get_theme_color(&"GLASS", &"Palette").a >= 1.0
+	var line: int = maxi(
+		int(side * Tokens.Layout.HINT_DOT_RATIO * 0.5), Tokens.Action.OUTLINE_WIDTH
 	)
-	# A highlighted inset outline remains visible without relying on colour alone.
-	_style.set_border_width_all(
-		(
-			int(side * Tokens.Layout.HINT_DOT_RATIO)
-			if highlighted
-			else ceili(get_theme_default_base_scale())
+	if state == State.EMPTY or high_contrast:
+		_paint.well(
+			self,
+			rect,
+			_fill_color(),
+			get_theme_color(&"GLASS_EDGE", &"Palette"),
+			radius,
+			line * 2 if state == State.HIGHLIGHTED else line
 		)
-	)
-	_style.set_corner_radius_all(int(side * Tokens.Radius.CELL_RATIO))
-	draw_style_box(_style, Rect2(Vector2.ZERO, size))
+	else:
+		_paint.raised(self, rect, _fill_color(), radius, side * Tokens.Ceramic.DEPTH_RATIO)
+		if state == State.HIGHLIGHTED:
+			_ring.draw_center = false
+			_ring.set_corner_radius_all(int(radius))
+			_ring.set_border_width_all(line * 2)
+			_ring.border_color = get_theme_color(&"CELL_LETTER", &"Palette")
+			draw_style_box(_ring, rect)
 	if state == State.EMPTY:
 		return
-	var font: Font = get_theme_font(&"font", &"TileLetter")
-	var font_size: int = int(side * Tokens.Type.CELL_LETTER_RATIO)
-	if font_size <= 0:
-		return
-	var width: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var baseline: float = (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
-	draw_string(
-		font,
-		size / 2.0 + Vector2(-width / 2.0, baseline),
+	var lift: float = 0.0 if high_contrast else side * Tokens.Ceramic.DEPTH_RATIO / 2.0
+	var ink: Color = get_theme_color(
+		&"TEXT" if state == State.HINTED else &"CELL_LETTER", &"Palette"
+	)
+	CeramicPaint.letter(
+		self,
+		get_theme_font(&"font", &"TileLetter"),
 		letter,
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		font_size,
-		Color(get_theme_color(&"TEXT", &"Palette"), _letter_alpha)
+		size / 2.0 - Vector2(0, lift),
+		int(side * Tokens.Type.CELL_LETTER_RATIO),
+		Color(ink, _letter_alpha)
 	)
 	if state == State.HINTED:
-		var radius: float = side * Tokens.Layout.HINT_DOT_RATIO
+		var dot: float = side * Tokens.Layout.HINT_DOT_RATIO
 		draw_circle(
-			Vector2(size.x / 2.0, size.y - radius * 2.0),
-			radius,
-			get_theme_color(&"TEXT", &"Palette")
+			Vector2(size.x / 2.0, size.y - dot * 2.0 - lift),
+			dot,
+			get_theme_color(&"TEXT", &"Palette"),
+			true,
+			-1.0,
+			true
 		)
+
+
+func _fill_color() -> Color:
+	match state:
+		State.EMPTY:
+			return get_theme_color(&"CELL_EMPTY", &"Palette")
+		State.HINTED:
+			return get_theme_color(&"CELL_HINTED", &"Palette")
+	return get_theme_color(&"CELL_FILLED", &"Palette")
 
 
 ## @api Commit visual fill now, while the pooled letter is still in flight.

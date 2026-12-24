@@ -63,14 +63,14 @@ class PieceArt:
 				)
 				if end.y < rect.end.y:
 					draw_line(start, end, paper.border_color, Tokens.Action.OUTLINE_WIDTH)
-			if card._alphas[index] > 0:
-				var source: Rect2 = Rect2(
-					normalized.position * card.texture.get_size(),
-					normalized.size * card.texture.get_size()
-				)
-				var ink: Color = get_theme_color(&"ON_PRIMARY", &"Palette")
-				ink.a = card._alphas[index]
-				draw_texture_rect_region(card.texture, rect, source, ink)
+			var source: Rect2 = Rect2(
+				normalized.position * card.texture.get_size(),
+				normalized.size * card.texture.get_size()
+			)
+			# Missing pieces keep a faint print of the picture as an invitation to go on.
+			var ink: Color = get_theme_color(&"ON_PRIMARY", &"Palette")
+			ink.a = maxf(card._alphas[index], Tokens.Meta.PIECE_GHOST)
+			draw_texture_rect_region(card.texture, rect, source, ink)
 
 
 ## @api Invalid configuration preserves image, counts, geometry and active reveal atomically.

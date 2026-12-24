@@ -203,5 +203,4 @@ func test_overlay_boot_navigation_focus_and_cleanup() -> void:
 	var boot: Node = load("res://services/nav/boot.tscn").instantiate()
 	boot.content_root = "res://tests/fixtures/content"
 	add_child_autofree(boot)
-	assert_true(boot.has_node("PerformanceOverlay"), "real boot owns diagnostics")
-	assert_eq(boot.get_node("PerformanceOverlay").snapshot().samples, 0)
+	assert_false(boot.has_node("PerformanceOverlay"), "the overlay stays off the player's screen")

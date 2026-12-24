@@ -24,8 +24,10 @@ const EXPECTED: Dictionary = {
 	"economy.journal.max_entries": 200,
 	"bonus.chest.words_required": 10,
 	"meta.stars.per_level": 1,
-	"meta.postcard.pieces": 4,
-	"meta.postcard.piece_star_cost": 12,
+	"meta.postcard.pieces": 5,
+	"meta.postcard.piece_star_cost": 5,
+	"streak.freeze.weekly_grant": 1,
+	"streak.freeze.max_held": 2,
 	"onboarding.max_prompts_per_session": 1,
 	"iap.coins_s.amount": 1000,
 	"config.remote.timeout_ms": 3000
@@ -71,7 +73,7 @@ func test_shipped_defaults_types_and_reward_table() -> void:
 func test_added_metadata_and_bounds_are_validated() -> void:
 	var registry: ConfigRegistry = ConfigRegistry.new()
 	for prefix: String in [
-		"economy", "bonus", "ads", "consent", "meta", "onboarding", "iap", "config"
+		"economy", "bonus", "ads", "consent", "meta", "onboarding", "iap", "config", "streak"
 	]:
 		var document: Dictionary = JSON.parse_string(
 			FileAccess.get_file_as_string("res://data/config/" + prefix + ".json")

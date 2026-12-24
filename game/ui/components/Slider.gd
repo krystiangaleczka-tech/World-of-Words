@@ -55,7 +55,7 @@ func _ready() -> void:
 	min_value = 0
 	max_value = 1
 	step = 0.1
-	var width: float = Tokens.Touch.MIN_TARGET * 2.0
+	var width: float = maxf(custom_minimum_size.x, Tokens.Touch.MIN_TARGET * 2.0)
 	custom_minimum_size = Vector2(width, Tokens.Touch.MIN_TARGET)
 	_connect_signals()
 	_refresh_copy()

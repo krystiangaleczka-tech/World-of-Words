@@ -89,6 +89,44 @@ func _ready() -> void:
 	_connect_layout()
 
 
+## @api Living landscape plus matching accent colours. Call after _ready; high contrast keeps
+## the solid fill and its own palette.
+func apply_island(island: CampaignIslands.Island, art: Texture2D) -> LivingBackdrop:
+	if island == null or art == null or CatalogSurface.is_high_contrast(self):
+		return null
+	theme = CatalogSurface.accent_theme(island.accent())
+	var backdrop: LivingBackdrop = LivingBackdrop.new()
+	backdrop.name = "Backdrop"
+	backdrop.configure(art, island.theme_name, island.mood)
+	add_child(backdrop)
+	move_child(backdrop, _art.get_index() + 1)
+	return backdrop
+
+
+## @api Quiet sky gradient for menus; high contrast keeps the solid theme fill.
+func apply_sky(mood: StringName) -> void:
+	var tone: PackedColorArray = Tokens.sky(mood)
+	var gradient: Gradient = Gradient.new()
+	gradient.colors = PackedColorArray(
+		[tone[0].lerp(tone[1], 1.0 - Tokens.Album.SKY_STRENGTH), tone[1]]
+	)
+	var sky: GradientTexture2D = GradientTexture2D.new()
+	sky.gradient = gradient
+	sky.fill_to = Vector2.DOWN
+	hide_background_in_high_contrast = true
+	background = sky
+
+
+## @api Width inside the safe margins, independent of what the body's children ask for.
+func content_width() -> float:
+	if _safe == null:
+		return 0.0
+	var margins: int = (
+		_safe.get_theme_constant(&"margin_left") + _safe.get_theme_constant(&"margin_right")
+	)
+	return maxf(size.x - margins, 0.0)
+
+
 ## @api Pure screen-pixel safe intersection converted to viewport-space edge insets.
 static func screen_insets(safe: Rect2i, window: Rect2i, viewport: Vector2) -> Rect2:
 	if window.size.x <= 0 or window.size.y <= 0 or viewport.x <= 0 or viewport.y <= 0:

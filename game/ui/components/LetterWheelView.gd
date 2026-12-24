@@ -12,6 +12,7 @@ const MOUSE_ID: int = -2
 var _diagnostic_input: Callable = Callable()
 var _diagnostic_drawn: Callable = Callable()
 
+var _disc: StyleBoxFlat = StyleBoxFlat.new()
 var _letters: PackedStringArray = PackedStringArray()
 var _centers: PackedVector2Array = PackedVector2Array()
 var _tiles: Array[LetterTile] = []
@@ -214,18 +215,35 @@ func _layout_tiles() -> void:
 
 
 func _draw() -> void:
-	draw_circle(size / 2.0, minf(size.x, size.y) / 2.0, get_theme_color(&"SURFACE_ALT", &"Palette"))
-	for segment: int in maxi(line_point_count() - 1, 0):
-		draw_line(
-			_line[segment],
-			_line[segment + 1],
-			get_theme_color(&"LINE", &"Palette"),
-			Tokens.Layout.LINE_WIDTH,
-			true
-		)
-
+	var diameter: float = minf(size.x, size.y)
+	var centre: Vector2 = size / 2.0
+	_disc.bg_color = get_theme_color(&"GLASS", &"Palette")
+	_disc.set_corner_radius_all(int(diameter / 2.0))
+	_disc.corner_detail = Tokens.Ceramic.CORNER_DETAIL
+	_disc.set_border_width_all(Tokens.Ceramic.WHEEL_RIM)
+	_disc.border_color = get_theme_color(&"GLASS_EDGE", &"Palette")
+	_disc.shadow_size = Tokens.Ceramic.WHEEL_SHADOW
+	_disc.shadow_offset = Vector2(0, Tokens.Ceramic.WHEEL_SHADOW * 0.4)
+	_disc.shadow_color = Tokens.Ceramic.WHEEL_SHADOW_COLOR
+	draw_style_box(_disc, Rect2(centre - Vector2.ONE * diameter / 2.0, Vector2.ONE * diameter))
+	var line: Color = get_theme_color(&"LINE", &"Palette")
+	_draw_chain(
+		Color(line, Tokens.Ceramic.LINE_GLOW),
+		Tokens.Layout.LINE_WIDTH * Tokens.Ceramic.LINE_GLOW_SCALE
+	)
+	_draw_chain(line, Tokens.Layout.LINE_WIDTH)
 	if _diagnostic_drawn.is_valid():
 		_diagnostic_drawn.call()
+
+
+## Round joints keep the ribbon continuous; fixed buffers, no per-frame arrays.
+func _draw_chain(color: Color, width: float) -> void:
+	var points: int = line_point_count()
+	for index: int in points:
+		if index > 0:
+			draw_line(_line[index - 1], _line[index], color, width, true)
+		if color.a >= 1.0 or index == points - 1:
+			draw_circle(_line[index], width / 2.0, color, true, -1.0, true)
 
 
 ## @api Start only on a tile; all subsequent events belong to this pointer.

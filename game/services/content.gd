@@ -18,6 +18,8 @@ var _packs: Array[Dictionary] = []
 var _cached_file: String = ""
 var _cached_levels: Array[LevelData] = []
 var _catalog: ContentCatalog
+var _daily: Dictionary = {}
+var _daily_levels: Array[LevelData] = []
 var _check_hashes: bool = OS.is_debug_build()
 
 
@@ -44,13 +46,16 @@ func load_manifest(language: String, root: String = "res://content") -> Error:
 	if version < 1 or slots < 1 or packs.is_empty():
 		return ERR_INVALID_DATA
 	var catalog: ContentCatalog = ContentCatalog.from_manifest(manifest)
-	if catalog == null:
+	var daily: Variant = _daily_entry(manifest.get("daily"))
+	if catalog == null or daily == null:
 		return ERR_INVALID_DATA
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
 	hash.update(accepted_bytes)
 	_manifest_hash = hash.finish().hex_encode()
 	_catalog = catalog
+	_daily = daily
+	_daily_levels = []
 	_language = language
 	_directory = directory
 	_content_version = version
@@ -98,6 +103,28 @@ func regions() -> Array[Dictionary]:
 	return _catalog.regions() if _catalog != null else []
 
 
+## @api Independent ordered locations, or [] before a manifest loads.
+func locations() -> Array[Dictionary]:
+	return _catalog.locations() if _catalog != null else []
+
+
+## @api Number of puzzles in the daily pool; 0 when this content ships none.
+func daily_count() -> int:
+	return int(_daily.get("count", 0))
+
+
+## @api Daily puzzle by 1-based pool index, or null. The pool is read once and kept.
+func daily_level(index: int) -> LevelData:
+	if index < 1 or index > daily_count():
+		return null
+	if _daily_levels.is_empty():
+		var error: Error = _read_daily()
+		if error != OK:
+			pack_failed.emit(str(_daily["file"]), error)
+			return null
+	return _daily_levels[index - 1]
+
+
 ## @api Independent location metadata; legacy campaign uses a virtual campaign location.
 func location_for_slot(slot: int) -> Dictionary:
 	return _catalog.location_for_slot(slot) if _catalog != null else {}
@@ -139,6 +166,46 @@ func _read_packs(value: Variant, slots: int) -> Array[Dictionary]:
 	if next != slots + 1:
 		return []
 	return result
+
+
+## Empty when daily has not shipped; null when the manifest entry is malformed.
+func _daily_entry(value: Variant) -> Variant:
+	if value == null:
+		return {}
+	if (
+		not value is Dictionary
+		or not value.get("file") is String
+		or not _safe_path(value["file"])
+		or not value.get("sha256") is String
+		or _positive(value.get("count")) == 0
+	):
+		return null
+	return {"file": value["file"], "sha256": value["sha256"], "count": _positive(value["count"])}
+
+
+func _read_daily() -> Error:
+	var path: String = _directory.path_join(str(_daily["file"]))
+	if not FileAccess.file_exists(path):
+		return ERR_FILE_NOT_FOUND
+	if _check_hashes and FileAccess.get_sha256(path) != str(_daily["sha256"]):
+		return ERR_FILE_CORRUPT
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if (
+		not data is Dictionary
+		or data.get("kind") != "daily"
+		or data.get("lang") != _language
+		or not data.get("levels") is Array
+		or (data["levels"] as Array).size() != daily_count()
+	):
+		return ERR_INVALID_DATA
+	var levels: Array[LevelData] = []
+	for entry: Variant in data["levels"]:
+		var level: LevelData = LevelData.from_dict(entry) if entry is Dictionary else null
+		if level == null:
+			return ERR_INVALID_DATA
+		levels.append(level)
+	_daily_levels = levels
+	return OK
 
 
 func _load_pack(pack: Dictionary) -> bool:

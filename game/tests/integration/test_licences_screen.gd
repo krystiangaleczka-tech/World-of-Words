@@ -40,11 +40,11 @@ func _settle() -> void:
 		await get_tree().process_frame
 
 
-func test_all_seven_legal_notices_are_browseable_verbatim() -> void:
+func test_all_legal_notices_are_browseable_verbatim() -> void:
 	var screen: LicencesScreen = SCENE.instantiate()
 	assert_eq(screen.select_notice(&"godot"), ERR_UNCONFIGURED)
 	_view().add_child(screen)
-	assert_eq(screen.rows.size(), 7)
+	assert_eq(screen.rows.size(), 8)
 	for entry: Dictionary in CREDITS.entries():
 		assert_true(screen.rows.has(entry.id))
 		assert_eq(screen.select_notice(entry.id), OK)

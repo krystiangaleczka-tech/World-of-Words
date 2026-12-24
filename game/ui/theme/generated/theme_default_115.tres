@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontVariation" path="res://assets/fonts/inter_bold.tres" id="font_bold"]
-[ext_resource type="FontVariation" path="res://assets/fonts/inter_extrabold.tres" id="font_extrabold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/fraunces_bold.tres" id="display_bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/fraunces_extrabold.tres" id="display_extrabold"]
 [ext_resource type="FontVariation" path="res://assets/fonts/inter_numeric.tres" id="font_numeric"]
 [ext_resource type="FontVariation" path="res://assets/fonts/inter_regular.tres" id="font_regular"]
 [ext_resource type="FontVariation" path="res://assets/fonts/inter_semibold.tres" id="font_semibold"]
@@ -22,7 +22,7 @@ Caption/fonts/font = ExtResource("font_semibold")
 Display/base_type = &"Label"
 Display/colors/font_color = Color(0.15686275, 0.24313726, 0.20784314, 1)
 Display/font_sizes/font_size = 101
-Display/fonts/font = ExtResource("font_extrabold")
+Display/fonts/font = ExtResource("display_extrabold")
 Elevation/colors/HIGH_COLOR = Color(0, 0, 0, 0.2)
 Elevation/colors/LOW_COLOR = Color(0.15686275, 0.24313726, 0.20784314, 0.12156863)
 Elevation/colors/MID_COLOR = Color(0, 0, 0, 0.16078432)
@@ -46,11 +46,14 @@ Numeric/font_sizes/font_size = 46
 Numeric/fonts/font = ExtResource("font_numeric")
 Palette/colors/BG = Color(0.9647059, 0.9490196, 0.9137255, 1)
 Palette/colors/BONUS = Color(0.53333336, 0.38431373, 0.14901961, 1)
-Palette/colors/CELL_EMPTY = Color(0.8901961, 0.87058824, 0.8235294, 1)
-Palette/colors/CELL_FILLED = Color(1, 0.99607843, 0.98039216, 1)
-Palette/colors/CELL_HINTED = Color(0.9411765, 0.8862745, 0.7372549, 1)
+Palette/colors/CELL_EMPTY = Color(1, 0.99215686, 0.9647059, 0.8)
+Palette/colors/CELL_FILLED = Color(0.1882353, 0.39215687, 0.3254902, 1)
+Palette/colors/CELL_HINTED = Color(0.972549, 0.8901961, 0.6431373, 1)
+Palette/colors/CELL_LETTER = Color(1, 1, 1, 1)
 Palette/colors/COIN = Color(0.53333336, 0.38431373, 0.14901961, 1)
 Palette/colors/ERROR = Color(0.6392157, 0.24705882, 0.20784314, 1)
+Palette/colors/GLASS = Color(1, 0.99215686, 0.9647059, 0.78039217)
+Palette/colors/GLASS_EDGE = Color(1, 1, 1, 0.9019608)
 Palette/colors/LINE = Color(0.1882353, 0.39215687, 0.3254902, 1)
 Palette/colors/ON_PRIMARY = Color(1, 1, 1, 1)
 Palette/colors/PRIMARY = Color(0.1882353, 0.39215687, 0.3254902, 1)
@@ -66,7 +69,7 @@ Palette/colors/TILE_SELECTED = Color(0.1882353, 0.39215687, 0.3254902, 1)
 Preview/base_type = &"Label"
 Preview/colors/font_color = Color(0.15686275, 0.24313726, 0.20784314, 1)
 Preview/font_sizes/font_size = 64
-Preview/fonts/font = ExtResource("font_extrabold")
+Preview/fonts/font = ExtResource("display_extrabold")
 Radius/constants/FULL = 999
 Radius/constants/L = 44
 Radius/constants/M = 28
@@ -80,15 +83,15 @@ Space/constants/XXL = 96
 Subtitle/base_type = &"Label"
 Subtitle/colors/font_color = Color(0.15686275, 0.24313726, 0.20784314, 1)
 Subtitle/font_sizes/font_size = 55
-Subtitle/fonts/font = ExtResource("font_bold")
+Subtitle/fonts/font = ExtResource("display_bold")
 TileLetter/base_type = &"Label"
 TileLetter/colors/font_color = Color(0.15686275, 0.24313726, 0.20784314, 1)
-TileLetter/font_sizes/font_size = 84
-TileLetter/fonts/font = ExtResource("font_extrabold")
+TileLetter/font_sizes/font_size = 124
+TileLetter/fonts/font = ExtResource("display_extrabold")
 Title/base_type = &"Label"
 Title/colors/font_color = Color(0.15686275, 0.24313726, 0.20784314, 1)
 Title/font_sizes/font_size = 69
-Title/fonts/font = ExtResource("font_bold")
+Title/fonts/font = ExtResource("display_bold")
 Type/constants/BODY_WEIGHT = 400
 Type/constants/CAPTION_WEIGHT = 600
 Type/constants/CELL_LETTER_RATIO_WEIGHT = 800
@@ -106,14 +109,14 @@ Type/font_sizes/LABEL = 46
 Type/font_sizes/NUMERIC = 46
 Type/font_sizes/PREVIEW = 64
 Type/font_sizes/SUBTITLE = 55
-Type/font_sizes/TILE_LETTER = 84
+Type/font_sizes/TILE_LETTER = 124
 Type/font_sizes/TITLE = 69
 Type/fonts/BODY = ExtResource("font_regular")
 Type/fonts/CAPTION = ExtResource("font_semibold")
-Type/fonts/DISPLAY = ExtResource("font_extrabold")
+Type/fonts/DISPLAY = ExtResource("display_extrabold")
 Type/fonts/LABEL = ExtResource("font_semibold")
 Type/fonts/NUMERIC = ExtResource("font_numeric")
-Type/fonts/PREVIEW = ExtResource("font_extrabold")
-Type/fonts/SUBTITLE = ExtResource("font_bold")
-Type/fonts/TILE_LETTER = ExtResource("font_extrabold")
-Type/fonts/TITLE = ExtResource("font_bold")
+Type/fonts/PREVIEW = ExtResource("display_extrabold")
+Type/fonts/SUBTITLE = ExtResource("display_bold")
+Type/fonts/TILE_LETTER = ExtResource("display_extrabold")
+Type/fonts/TITLE = ExtResource("display_bold")

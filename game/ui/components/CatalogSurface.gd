@@ -12,6 +12,7 @@ static func panel(
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = owner.get_theme_color(&"SURFACE", &"Palette")
 	box.set_corner_radius_all(radius)
+	box.corner_detail = Tokens.Ceramic.CORNER_DETAIL
 	box.content_margin_left = padding
 	box.content_margin_right = padding
 	box.content_margin_top = padding
@@ -22,6 +23,33 @@ static func panel(
 	)
 	box.shadow_color = owner.get_theme_color(StringName(str(elevation) + "_COLOR"), &"Elevation")
 	return box
+
+
+## Translucent caption pill that stays readable over painted landscapes.
+static func glass(owner: Control, radius: int = Tokens.Radius.FULL) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = owner.get_theme_color(&"GLASS", &"Palette")
+	box.set_corner_radius_all(radius)
+	box.corner_detail = Tokens.Ceramic.CORNER_DETAIL
+	box.set_border_width_all(Tokens.Action.OUTLINE_WIDTH)
+	box.border_color = owner.get_theme_color(&"GLASS_EDGE", &"Palette")
+	box.content_margin_left = Tokens.Space.M
+	box.content_margin_right = Tokens.Space.M
+	box.content_margin_top = Tokens.Space.XS
+	box.content_margin_bottom = Tokens.Space.XS
+	return box
+
+
+## Overlay with only accent colours; every other item falls through to the inherited theme.
+static func accent_theme(accent: Color) -> Theme:
+	var overlay: Theme = Theme.new()
+	for item: StringName in [&"PRIMARY", &"SUCCESS", &"TILE_SELECTED", &"LINE", &"CELL_FILLED"]:
+		overlay.set_color(item, &"Palette", accent)
+	return overlay
+
+
+static func is_high_contrast(owner: Control) -> bool:
+	return owner.get_theme_color(&"GLASS", &"Palette").a >= 1.0
 
 
 static func label(variation: StringName = &"Body") -> Label:

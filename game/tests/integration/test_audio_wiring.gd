@@ -74,6 +74,7 @@ func _all(events: EVENTS_SCRIPT) -> void:
 	events.invalid_word.emit("XYZ")
 	events.level_completed.emit(2)
 	events.hint_used.emit()
+	events.shuffle_performed.emit(2)
 
 
 func test_mapping_mute_replacement_exit_and_reentry() -> void:
@@ -86,9 +87,11 @@ func test_mapping_mute_replacement_exit_and_reentry() -> void:
 		&"word_bonus",
 		&"word_already",
 		&"word_invalid",
-		&"level_complete"
+		&"level_complete",
+		&"hint",
+		&"shuffle"
 	]
-	assert_eq(_played, expected, "exactly six registered cues; hint has no cue")
+	assert_eq(_played, expected, "every gameplay event has one registered cue")
 	assert_eq(_save.set_setting(&"sfx_volume", 0.0), OK)
 	_all(_events)
 	assert_eq(_played, expected)
@@ -103,7 +106,7 @@ func test_mapping_mute_replacement_exit_and_reentry() -> void:
 	assert_eq(_played, expected, "exit disconnects")
 	add_child(listener)
 	_all(replacement)
-	assert_eq(_played.size(), 12, "reentry attaches once")
+	assert_eq(_played.size(), 16, "reentry attaches once")
 	for event: String in [
 		"tile_touched",
 		"word_found",

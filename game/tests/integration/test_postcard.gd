@@ -162,13 +162,6 @@ func _node(node_name: String) -> Node:
 	return _nav.mounted_screen().find_child(node_name, true, false)
 
 
-func _footer(card: Card) -> PrimaryButton:
-	for node: Node in card.find_children("*", "Button", true, false):
-		if node is PrimaryButton and node.visible:
-			return node as PrimaryButton
-	return null
-
-
 func _complete_board(screen: LevelScreen) -> void:
 	for attempt: int in 100:
 		if screen.controller.is_complete():
@@ -177,7 +170,7 @@ func _complete_board(screen: LevelScreen) -> void:
 	assert_true(screen.controller.is_complete())
 
 
-func test_native_journey_footer_selects_location_and_back_preserves_journey() -> void:
+func test_native_album_card_selects_location_and_back_preserves_journey() -> void:
 	_fact_copy = Translation.new()
 	_fact_copy.locale = "pl"
 	_fact_copy.add_message("location.harbor.fact", "To przystań z podróży pokazowej.")
@@ -190,12 +183,11 @@ func test_native_journey_footer_selects_location_and_back_preserves_journey() ->
 	viewport.add_child(journey)
 	for frame: int in 5:
 		await get_tree().process_frame
-	var card: Card = journey.find_child("Location_harbor", true, false)
-	var footer: PrimaryButton = _footer(card)
-	assert_not_null(footer)
+	var card: AlbumCard = journey.find_child("Location_harbor", true, false)
+	assert_not_null(card)
 	var click: InputEventMouseButton = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
-	click.position = footer.get_global_rect().get_center()
+	click.position = card.get_global_rect().get_center()
 	click.pressed = true
 	viewport.push_input(click, true)
 	click.pressed = false
@@ -283,7 +275,7 @@ func test_continue_restores_partial_board_at_current_saved_slot_not_selected_loc
 func test_terminal_never_replays_and_view_reads_only_committed_values_without_writes() -> void:
 	_write(4, {"harbor": 4, "market": 2, "hill": 0})
 	assert_eq(_nav.go_to_postcard(2), OK)
-	assert_true(_node("Continue").disabled)
+	assert_eq(_node("Continue").text, "Na mapę wysp")
 	assert_eq(_node("Status").text, "Wszystkie dostępne poziomy ukończone.")
 	var primary: String = FileAccess.get_file_as_string(PATH)
 	var progress: Dictionary = _save.get_section(&"progress")
@@ -293,9 +285,9 @@ func test_terminal_never_replays_and_view_reads_only_committed_values_without_wr
 	_nav.mounted_screen().refresh()
 	assert_eq(_node("Stars").value, 7)
 	assert_eq(_node("Postcard").pieces_revealed, 2)
-	_node("Continue").pressed.emit()
-	assert_eq(_nav.current_screen(), NAV.Screen.POSTCARD)
 	assert_eq(FileAccess.get_file_as_string(PATH), primary)
+	_node("Continue").pressed.emit()
+	assert_eq(_nav.current_screen(), NAV.Screen.HOME, "the finished campaign returns to the map")
 
 
 func test_missing_art_fact_and_invalid_services_have_translated_fallbacks() -> void:
@@ -422,7 +414,7 @@ func test_real_level_without_new_credits_chains_and_terminal_credit_opens_postca
 	level.continue_button.pressed.emit()
 	assert_eq(_nav.current_screen(), NAV.Screen.POSTCARD)
 	assert_eq(_nav.level_slot(), 3)
-	assert_true(_node("Continue").disabled)
+	assert_false(_node("Continue").disabled)
 
 
 func test_three_safe_layouts_hc130_pseudo35_continue_and_pointer_scroll() -> void:

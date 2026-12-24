@@ -4,6 +4,8 @@ extends Label
 
 signal bonus_arrived(target: Control)
 
+## Pill sized to the word alone; feedback caption floats just above it.
+var compact: bool = false
 var _bonus_ghost: Label
 var _bonus_active: bool = false
 var _bonus_target: Control
@@ -20,8 +22,6 @@ var _kind: int = -1
 var _cue: Label
 var _copy: LevelCopy = LevelCopy.new()
 var _bubble: StyleBoxFlat = StyleBoxFlat.new()
-## Pill sized to the word alone; feedback caption floats just above it.
-var compact: bool = false
 var _tween: Tween
 var _offset_x: float = 0.0:
 	set(value):

@@ -31,6 +31,7 @@ var _previous_available: bool = true
 
 
 func _build_content() -> void:
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	var row: HBoxContainer = HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", Tokens.Space.S)
@@ -40,6 +41,7 @@ func _build_content() -> void:
 	var copy: VBoxContainer = VBoxContainer.new()
 	copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(copy)
 	_title_label = CatalogSurface.label()
 	copy.add_child(_title_label)
@@ -140,8 +142,7 @@ func _refresh_theme() -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var box: StyleBoxFlat = get_theme_stylebox(state).duplicate() as StyleBoxFlat
 		box.shadow_size = 0
-		box.set_corner_radius_all(0)
-		box.border_width_bottom = Tokens.Action.OUTLINE_WIDTH
+		box.set_border_width_all(Tokens.Action.OUTLINE_WIDTH)
 		box.border_color = _palette(&"PRIMARY" if state == "focus" else &"STROKE")
 		add_theme_stylebox_override(state, box)
 	_leading.modulate = _palette(&"TEXT_MUTED" if disabled else &"PRIMARY")

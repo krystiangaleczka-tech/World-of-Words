@@ -8,6 +8,8 @@ const TITLE_KEY: String = "ui.bonus.title"
 # Largest binary32 value below one survives native real_t helpers without rounding up.
 const PARTIAL_CEILING: float = 0.9999999403953552
 const GIFT: Texture2D = preload("res://assets/icons/gift.svg")
+## Round HUD variant sized like the neighbouring icon buttons.
+var compact: bool = false
 var count: int:
 	get:
 		return _count
@@ -32,8 +34,6 @@ var _pulse: Tween
 var _already_marker: Badge
 var _already: bool = false
 var _shown_full: bool = false
-## Round HUD variant sized like the neighbouring icon buttons.
-var compact: bool = false
 
 
 ## @api Invalid configuration preserves all displayed state and active work.
@@ -84,9 +84,11 @@ func _build_content() -> void:
 	if compact:
 		for side: String in ["left", "right", "top", "bottom"]:
 			_margin.add_theme_constant_override("margin_" + side, Tokens.Space.S)
-		column.add_theme_constant_override("separation", Tokens.Space.XS / 2)
+		column.add_theme_constant_override("separation", Tokens.Space.XS)
 		column.alignment = BoxContainer.ALIGNMENT_CENTER
 		_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# A wrapped label inside a square button makes width and height chase each other forever.
+		_title_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_title_label.theme_type_variation = &"Numeric"
 	_progress = CatalogProgressBar.new()
 	_progress.tint = &"bonus"
@@ -119,7 +121,7 @@ func _refresh_copy() -> void:
 	if _title_label != null:
 		_title_label.text = "%d / %d" % [_count, _target]
 		_subtitle_label.text = tr("ui.bonus.open") if _full() else ""
-		_subtitle_label.visible = _full()
+		_subtitle_label.visible = _full() and not compact
 
 
 func _refresh_available() -> void:
