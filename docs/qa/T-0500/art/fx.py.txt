@@ -1,0 +1,27 @@
+import cv2,numpy as np,os
+O='/home/claude/world-of-words/game/assets/art/fx/'; os.makedirs(O,exist_ok=True)
+S=8
+def save(n,rgb,a,size):
+    im=np.dstack([np.full_like(a,c) for c in rgb[::-1]]+[a]) if not isinstance(rgb,np.ndarray) else np.dstack([rgb,a])
+    im=cv2.resize(im.astype(np.float32),size,interpolation=cv2.INTER_AREA); cv2.imwrite(O+n+'.png',np.clip(im,0,255).astype(np.uint8))
+def poly(pts,w,h):
+    m=np.zeros((h*S,w*S),np.uint8); cv2.fillPoly(m,[np.array([(x*w*S,y*h*S) for x,y in pts],np.int32)],255,cv2.LINE_AA); return m.astype(np.float32)
+t=np.linspace(0,1,60)
+# petal: teardrop with notch, white->pink shading stays tintable (near white)
+up=[(x, .5-.42*np.sin(np.pi*x**.75)) for x in t]; lo=[(x,.5+.42*np.sin(np.pi*x**.75)) for x in t[::-1]]
+a=poly(up+[(1,.5),(.9,.5)]+lo,40,30); H,W=a.shape; sh=np.linspace(205,255,W)[None].repeat(H,0)
+save('petal',np.dstack([sh*.97,sh*.94,np.full_like(sh,255)]),a,(40,30))
+# leaf: pointed ellipse with vein
+up=[(x,.5-.36*np.sin(np.pi*x)) for x in t]; lo=[(x,.5+.36*np.sin(np.pi*x)) for x in t[::-1]]
+a=poly(up+lo,48,30); H,W=a.shape; sh=np.full((H,W),240.); sh[H//2:]=205; cv2.line(sh,(int(.05*W),H//2),(int(.95*W),H//2),170,S)
+save('leaf',np.dstack([sh,sh,sh]),a,(48,30))
+# glow & snow
+def rad(n,size,p,core=0):
+    y,x=np.mgrid[0:size*2,0:size*2]; d=np.hypot(x-size+.5,y-size+.5)/size; a=np.clip(1-d,0,1)**p
+    if core: a=np.maximum(a*.55,np.clip((core-d)/.06,0,1))
+    save(n,(255,255,255),a*255,(size,size))
+rad('glow',64,2.0,.16); rad('snow',24,1.1,.55); rad('spark',48,2.6)
+# star spark 4-point
+n=48*S; y,x=np.mgrid[0:n,0:n]; u=np.abs(x-n/2)/(n/2); v=np.abs(y-n/2)/(n/2); a=np.clip(1-(np.sqrt(u)+np.sqrt(v)),0,1); a=np.clip(a*4,0,1); save('star',(255,255,255),a*255,(48,48))
+a=np.zeros((20*S,12*S),np.float32); cv2.rectangle(a,(S,S),(11*S,19*S),255,-1); save('confetti',(255,255,255),a,(12,20))
+print(os.listdir(O))

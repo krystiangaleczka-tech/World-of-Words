@@ -19,3 +19,10 @@ writes font_license.tres containing the full OFL notice for the existing all_res
 export, which does not include arbitrary raw .txt. Future Settings Licences reads that
 resource; no export settings change is needed.
 Native font coverage/shaping is automated; actual phone/iPhone readability remains QA.
+
+# Fraunces — T-0500
+
+Unmodified `ofl/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf` from the Google Fonts repository
+(https://github.com/google/fonts). Licence: SIL OFL 1.1 in OFL-Fraunces.txt.
+Used for headings and puzzle letters (weights 700/800, optical size 40, SOFT 100, WONK 0).
+The theme generator writes Fraunces.res and fraunces_bold/extrabold.tres; do not edit them by hand.

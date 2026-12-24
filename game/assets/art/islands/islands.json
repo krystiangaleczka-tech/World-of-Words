@@ -1,0 +1,66 @@
+{
+  "river-valley": {
+    "theme": "river",
+    "mood": "day"
+  },
+  "blossom-orchard": {
+    "theme": "orchard",
+    "mood": "day"
+  },
+  "woodland-lake": {
+    "theme": "lake",
+    "mood": "day"
+  },
+  "golden-foothills": {
+    "theme": "foothills",
+    "mood": "day"
+  },
+  "amber-river": {
+    "theme": "river",
+    "mood": "dusk"
+  },
+  "evening-orchard": {
+    "theme": "orchard",
+    "mood": "dusk"
+  },
+  "dusk-lake": {
+    "theme": "lake",
+    "mood": "dusk"
+  },
+  "heather-hills": {
+    "theme": "foothills",
+    "mood": "dusk"
+  },
+  "moonlit-valley": {
+    "theme": "river",
+    "mood": "night"
+  },
+  "firefly-orchard": {
+    "theme": "orchard",
+    "mood": "night"
+  },
+  "starry-lake": {
+    "theme": "lake",
+    "mood": "night"
+  },
+  "silver-foothills": {
+    "theme": "foothills",
+    "mood": "night"
+  },
+  "snowy-valley": {
+    "theme": "river",
+    "mood": "winter"
+  },
+  "frosted-orchard": {
+    "theme": "orchard",
+    "mood": "winter"
+  },
+  "frozen-lake": {
+    "theme": "lake",
+    "mood": "winter"
+  },
+  "sky-summits": {
+    "theme": "foothills",
+    "mood": "winter"
+  }
+}

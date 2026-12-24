@@ -2,23 +2,52 @@
 
 import json
 import shutil
+import struct
+import wave
 from pathlib import Path
 
 import pytest
 
 from tools.check_registries import load_audio, scan_calls
-from tools.generate_placeholder_audio import TONES, recording
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_shipped_audio_is_source_attributed_and_reproducible():
+CUES = {
+    "tile_touch",
+    "word_valid",
+    "word_bonus",
+    "word_already",
+    "word_invalid",
+    "level_complete",
+    "shuffle",
+    "hint",
+}
+
+
+def test_shipped_audio_is_source_attributed_and_clean():
     cues, errors = load_audio(ROOT)
     assert errors == []
-    assert set(cues) == set(TONES)
-    assert "CC0-1.0" in (ROOT / "game/assets/audio/p1/NOTICE.md").read_text()
-    for cue, params in TONES.items():
-        assert (ROOT / f"game/assets/audio/p1/{cue}.wav").read_bytes() == recording(*params)
+    assert set(cues) == CUES
+    notice = (ROOT / "game/assets/audio/p1/NOTICE.md").read_text()
+    assert "CC0-1.0" in notice and "tools/generate_audio.py" in notice
+    assert (ROOT / "tools/generate_audio.py").is_file()
+    for cue in CUES:
+        with wave.open(str(ROOT / f"game/assets/audio/p1/{cue}.wav")) as stream:
+            assert stream.getframerate() == 44100
+            assert 0.1 < stream.getnframes() / stream.getframerate() < 3.0
+            frames = stream.readframes(stream.getnframes())
+        samples = struct.unpack(f"<{len(frames) // 2}h", frames)
+        assert 4000 < max(map(abs, samples)) < 32000, f"{cue} is silent or clipped"
+        assert abs(samples[-1]) < 200, f"{cue} ends with a click"
+
+
+def test_music_loop_is_small_and_credited():
+    music = ROOT / "game/assets/audio/music/sky_islands.ogg"
+    assert music.read_bytes()[:4] == b"OggS"
+    assert music.stat().st_size < 1_000_000
+    assert "sky_islands.ogg" in (ROOT / "game/assets/audio/p1/NOTICE.md").read_text()
+    assert "loop=true" in music.with_suffix(".ogg.import").read_text()
 
 
 @pytest.fixture
