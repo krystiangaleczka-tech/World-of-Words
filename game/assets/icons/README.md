@@ -1,6 +1,6 @@
 # Ceramic UI icons — T-0209
 
-17 official Lucide glyphs from commit `70562c1ee1c4fdcf736fe97bc893fb8511927934`,
+23 official Lucide glyphs from commit `70562c1ee1c4fdcf736fe97bc893fb8511927934`,
 the set proposed by the pinned T-0205 art brief. `sources.json` records each URL,
 original/installed SHA256 and intended semantic usage. No runtime package is installed.
 

@@ -1,0 +1,21 @@
+import gzip,csv,pickle
+from sgjp import *
+from spylls.hunspell import Dictionary
+HS=Dictionary.from_files('dict/package/index')
+rows,lex=pickle.load(open('lex.pkl','rb'))
+LEM={}
+with gzip.open('dict/kwjp100-varia/freqlists/kwjp100-slowa-lemma-all.csv.gz','rt',encoding='utf-8') as f:
+    rd=csv.reader(f); h=next(rd); ai=h.index('ARF')
+    for r in rd: LEM[r[0].upper()]=float(r[ai])
+vc={}
+def valid(w):
+    if w in vc: return vc[w]
+    ok=False
+    if status(w)=='ok':
+        inhs=HS.lookup(w.lower())
+        lem=max((LEM.get(l,0) for l,t,n,q in analyses(w) if set(n)<={'nazwa_pospolita'}),default=0)
+        ok = inhs and True or (rows.get(w,0)>=2 and lem>=2)
+        # acronyms / letter names
+        if not any(c in 'AĄEĘIOÓUY' for c in w): ok=False
+    vc[w]=ok; return ok
+def vpool(letters): return sorted(w for w in formable(letters) if valid(w))

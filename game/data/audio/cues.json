@@ -13,14 +13,14 @@
       "files": [
         "res://assets/audio/p1/word_valid.wav"
       ],
-      "volume_db": -12,
+      "volume_db": -8,
       "pitch_scale": 1.0
     },
     "word_bonus": {
       "files": [
         "res://assets/audio/p1/word_bonus.wav"
       ],
-      "volume_db": -12,
+      "volume_db": -8,
       "pitch_scale": 1.0
     },
     "word_already": {
@@ -34,14 +34,28 @@
       "files": [
         "res://assets/audio/p1/word_invalid.wav"
       ],
-      "volume_db": -18,
+      "volume_db": -14,
       "pitch_scale": 1.0
     },
     "level_complete": {
       "files": [
         "res://assets/audio/p1/level_complete.wav"
       ],
-      "volume_db": -12,
+      "volume_db": -6,
+      "pitch_scale": 1.0
+    },
+    "shuffle": {
+      "files": [
+        "res://assets/audio/p1/shuffle.wav"
+      ],
+      "volume_db": -14,
+      "pitch_scale": 1.0
+    },
+    "hint": {
+      "files": [
+        "res://assets/audio/p1/hint.wav"
+      ],
+      "volume_db": -10,
       "pitch_scale": 1.0
     }
   }

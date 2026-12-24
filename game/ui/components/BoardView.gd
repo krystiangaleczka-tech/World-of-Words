@@ -3,6 +3,8 @@ extends Control
 ## @api Passive, coordinate-based crossword presentation; never mutates the board.
 
 signal wave_finished
+## @api A flown letter reached its cell; presentation effects only.
+signal letter_landed(cell: Vector2i)
 
 var _ghosts: Array[Label] = []
 var _flight: Tween
@@ -354,7 +356,11 @@ func fly_word(cells: Array[Vector2i], origin: Vector2, whole_word: Array[Vector2
 		var ghost: Label = _ghosts[index]
 		ghost.text = node.letter
 		ghost.theme_type_variation = &"Preview"
-		ghost.add_theme_color_override("font_color", get_theme_color(&"TEXT", &"Palette"))
+		ghost.add_theme_color_override("font_color", get_theme_color(&"CELL_LETTER", &"Palette"))
+		ghost.add_theme_color_override(
+			"font_outline_color", get_theme_color(&"CELL_FILLED", &"Palette")
+		)
+		ghost.add_theme_constant_override("outline_size", Tokens.Space.M)
 		ghost.size = Vector2.ONE * (font_size + Tokens.Space.M)
 		ghost.pivot_offset = ghost.size / 2
 		ghost.position = (
@@ -411,6 +417,7 @@ func _land_letter(index: int, cell: Vector2i) -> void:
 	if _ghosts[index].get_parent() == self:
 		remove_child(_ghosts[index])
 	_cells[cell].land()
+	letter_landed.emit(cell)
 
 
 func _flash_word() -> void:

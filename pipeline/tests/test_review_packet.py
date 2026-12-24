@@ -10,9 +10,8 @@ from wordgame_pipeline.familiarity_report import build_report
 from wordgame_pipeline.review_packet import main
 from wordgame_pipeline.review_worksheet import export_worksheet
 
-PIPELINE = Path(__file__).parents[1]
-REPO = PIPELINE.parent
-CONTENT = REPO / "game/content"
+from pipeline.tests.p1_snapshot import CONTENT, PIPELINE, REPO
+
 CATALOG = PIPELINE / "reviews/pl/familiarity.csv"
 
 
@@ -110,7 +109,7 @@ def test_copied_workspace_outputs_do_not_write_files(
 
 def test_module_entrypoint_defaults() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "wordgame_pipeline.review_packet"],
+        [sys.executable, "-m", "wordgame_pipeline.review_packet", *arguments()],
         cwd=REPO,
         capture_output=True,
         check=False,

@@ -12,16 +12,15 @@ home.nav.settings,Ustawienia,Settings
 home.nav.journey,Podróż,Journey
 home.nav.unavailable,Ta funkcja będzie dostępna w kolejnej aktualizacji.,This feature will be available in a future update.
 home.islands.title,Podniebne wyspy,Sky Islands
-home.islands.river,Rzeczna Dolina,River Valley
-home.islands.orchard,Kwitnący Sad,Blossom Orchard
-home.islands.lake,Leśne Jezioro,Woodland Lake
-home.islands.foothills,Złote Pogórze,Golden Foothills
 home.islands.unlocks,Od poziomu %d,From level %d
 home.islands.complete,Ukończono,Completed
-home.islands.range,Poziomy %d–%d,Levels %d–%d
 home.islands.locked,Zablokowana,Locked
-home.islands.previous,Wstecz,Previous
-home.islands.next,Dalej,Next
-home.islands.page,Mapa %d / %d,Map %d / %d
 home.islands.progress,Ukończone %d / %d,Completed %d / %d
-home.islands.current,Moja wyspa,My island
+home.islands.play_level,Graj · poziom %d,Play · level %d
+home.islands.finished,Wszystkie wyspy odkryte,Every island discovered
+home.dock.album,Pocztówki,Postcards
+home.dock.daily,Na dziś,Daily
+home.dock.daily_locked,Od poz. %d,Level %d
+home.toast.island_locked,Ta wyspa czeka wyżej na trasie. Graj dalej!,This island waits further along the route. Keep playing!
+home.toast.album_locked,Graj dalej – album pocztówek czeka już niedaleko.,Keep playing – the postcard album is not far away.
+home.toast.daily_locked,Graj dalej – codzienna zagadka odblokuje się po drodze.,Keep playing – the daily puzzle unlocks along the way.

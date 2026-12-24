@@ -9,6 +9,7 @@ func test_catalog_has_exact_stable_ids_and_nonempty_notices() -> void:
 		&"godot-copyrights",
 		&"godot-licenses",
 		&"inter",
+		&"fraunces",
 		&"lucide",
 		&"audio",
 		&"pl-sources"
@@ -37,24 +38,26 @@ func test_font_and_icon_notices_are_unmodified() -> void:
 	var font: Resource = load("res://assets/fonts/font_license.tres")
 	var icons: Resource = load("res://assets/icons/icon_license.tres")
 	assert_eq(entries[3]["notice"], font.get_meta(&"ofl_notice"))
-	assert_eq(entries[4]["notice"], icons.get_meta(&"license_notice"))
+	assert_eq(entries[5]["notice"], icons.get_meta(&"license_notice"))
 	assert_string_contains(entries[3]["notice"], "SIL OPEN FONT LICENSE")
-	assert_string_contains(entries[4]["notice"], "ISC License")
-	assert_string_contains(entries[4]["notice"], "Cole Bemis")
+	assert_eq(entries[4]["notice"], font.get_meta(&"fraunces_ofl_notice"))
+	assert_string_contains(entries[4]["notice"], "Fraunces Project Authors")
+	assert_string_contains(entries[5]["notice"], "ISC License")
+	assert_string_contains(entries[5]["notice"], "Cole Bemis")
 
 
 func test_embedded_audio_and_content_match_canonical_files() -> void:
 	var entries: Array[Dictionary] = CREDITS.entries()
 	assert_eq(
-		entries[5]["notice"], FileAccess.get_file_as_string("res://assets/audio/p1/NOTICE.md")
+		entries[6]["notice"], FileAccess.get_file_as_string("res://assets/audio/p1/NOTICE.md")
 	)
-	assert_eq(entries[6]["notice"], FileAccess.get_file_as_string("res://content/NOTICE"))
-	assert_string_contains(entries[5]["notice"], "CC0-1.0")
-	assert_string_contains(entries[6]["notice"], "Words selected and processed")
-	assert_string_contains(entries[6]["notice"], "Frequency evidence selected and processed")
-	assert_string_contains(entries[6]["notice"], "Morfeusz SGJP dictionary copyright")
-	assert_string_contains(entries[6]["notice"], "Morfeusz engine BSD 2-Clause notice")
-	assert_string_contains(entries[6]["notice"], "THIS SOFTWARE IS PROVIDED")
+	assert_eq(entries[7]["notice"], FileAccess.get_file_as_string("res://content/NOTICE"))
+	assert_string_contains(entries[6]["notice"], "CC0-1.0")
+	assert_string_contains(entries[7]["notice"], "Words selected and processed")
+	assert_string_contains(entries[7]["notice"], "Frequency evidence selected and processed")
+	assert_string_contains(entries[7]["notice"], "Morfeusz SGJP dictionary copyright")
+	assert_string_contains(entries[7]["notice"], "Morfeusz engine BSD 2-Clause notice")
+	assert_string_contains(entries[7]["notice"], "THIS SOFTWARE IS PROVIDED")
 
 
 func test_snapshot_mutation_cannot_change_later_catalogs() -> void:
@@ -62,6 +65,6 @@ func test_snapshot_mutation_cannot_change_later_catalogs() -> void:
 	var changed: Array[Dictionary] = CREDITS.entries()
 	changed[0]["notice"] = "tampered"
 	changed[3].clear()
-	changed.remove_at(6)
+	changed.remove_at(7)
 	assert_eq(CREDITS.entries(), original)
 	assert_eq(Engine.get_license_text(), original[0]["notice"])

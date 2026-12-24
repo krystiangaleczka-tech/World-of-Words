@@ -24,3 +24,7 @@ shop.state.owned,Posiadane,Owned
 shop.offline.title,Sklep niedostępny,Store unavailable
 shop.coins.added,Dodano monety,Coins added
 shop.purchase.thanks,Dziękujemy za zakup,Thank you for your purchase
+shop.earn.title,Jak zdobyć monety,How to earn coins
+shop.earn.level,Ukończ poziom,Complete a level
+shop.earn.chest,Zapełnij licznik bonusu,Fill the bonus meter
+shop.earn.daily,Rozwiąż zagadkę dnia,Solve the daily puzzle

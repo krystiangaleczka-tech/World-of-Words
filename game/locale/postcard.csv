@@ -4,6 +4,7 @@ postcard.main.back,Wróć,Back
 postcard.main.open,Zobacz pocztówkę,View postcard
 postcard.main.open_hint,Otwórz szczegóły pocztówki.,Open postcard details.
 postcard.main.continue,Kontynuuj,Continue
+postcard.main.finish,Na mapę wysp,To the island map
 postcard.main.complete,Pocztówka ukończona,Postcard complete
 postcard.main.credits,Pocztówka: %d / %d,Postcard: %d / %d
 postcard.main.fact_pending,Opis lokacji w przygotowaniu.,Location description coming soon.

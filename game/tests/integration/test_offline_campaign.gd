@@ -177,6 +177,8 @@ func test_current_slot_connects_hint_and_bonus_to_the_saved_wallet() -> void:
 	_storage.document.meta.onboarding_step = 1
 	_storage.document.economy.items.hint = 1
 	assert_eq(_nav.start(_host), OK)
+	assert_eq(_nav.current_screen(), _nav.Screen.HOME, "a returning player lands on the map")
+	assert_eq(_nav.go_to_level(7), OK)
 	var level: LevelScreen = _nav.mounted_screen() as LevelScreen
 	assert_true(level.hint_button.is_visible_in_tree())
 	level.hint_button.pressed.emit()
@@ -208,6 +210,8 @@ func test_existing_v3_progress_keeps_its_slot_stars_and_wallet() -> void:
 	assert_eq(int(_storage.document.schema_version), 3)
 	_storage.fail = false
 	assert_eq(_nav.start(_host), OK)
+	assert_eq(_nav.current_screen(), _nav.Screen.HOME)
+	assert_eq(_nav.go_to_level(2), OK)
 	assert_eq(_nav.level_slot(), 2)
 	assert_eq(_progress.stars(), 1)
 	assert_eq(int(_save.committed_view().sections.economy.coins), 17)

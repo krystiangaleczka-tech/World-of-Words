@@ -22,6 +22,7 @@ const SCENES: Dictionary = {
 	Screen.HOME: "res://features/home/home.tscn",
 	Screen.JOURNEY: "res://features/journey/journey.tscn",
 	Screen.POSTCARD: "res://features/journey/postcard.tscn",
+	Screen.DAILY: "res://features/daily/daily.tscn",
 	Screen.DEBUG: "res://features/debug/debug.tscn",
 }
 const BACK_GROUP: StringName = &"nav_back_owner"
@@ -152,6 +153,8 @@ func start(host: Node, content_root: String = "res://content") -> Error:
 		if error == OK:
 			_boot_failure_stage = &"route"
 			error = campaign.activate()
+	if error == OK:
+		Daily.configure(_save, _config, _content, _wallet_owner())
 	if error == OK and _host == _settings_host:
 		_boot_failure_stage = &"route"
 		error = _start_settings(content_root)
@@ -171,7 +174,7 @@ func start(host: Node, content_root: String = "res://content") -> Error:
 		else:
 			_boot_failure_stage = &"route"
 			TranslationServer.set_locale(language)
-			if _p2 != null and can_open_home():
+			if _p2 != null and can_open_home() and _saved_slot(language) > 1:
 				error = _p2.route(Screen.HOME, slot)
 			else:
 				error = go_to_level(slot)
@@ -285,6 +288,7 @@ func _enter(screen: Screen, reveal_latest: bool = false) -> void:
 		elif screen == Screen.HOME and _islands != null:
 			var map: Node = load("res://features/home/island_home.gd").new()
 			map.configure_islands(_islands, _saved_slot(_content.get_language()), self)
+			map.configure_dock(_wallet_owner(), Daily)
 			_mounted = map
 		elif not path.is_empty() and ResourceLoader.exists(path):
 			_mounted = (load(path) as PackedScene).instantiate()
@@ -296,14 +300,27 @@ func _enter(screen: Screen, reveal_latest: bool = false) -> void:
 					_mounted.call("configure_navigation", self)
 				if campaign != null and not _screen_factory.is_valid():
 					_prepare_offline_level(campaign, _mounted, path)
-					if _islands != null:
-						_mounted.set("background", _islands.background_for_slot(_level_slot))
+				if _islands != null and "island" in _mounted:
+					_mounted.set("island", _islands.island_for_slot(_level_slot))
 			elif screen == Screen.POSTCARD and _mounted.has_method("configure"):
+				if _islands != null and _mounted.has_method("configure_island"):
+					_mounted.call("configure_island", _islands.island_for_slot(_level_slot))
 				_mounted.call(
 					"configure", _save, _content, _config, self, _level_slot, reveal_latest
 				)
-			elif screen in [Screen.HOME, Screen.JOURNEY] and _mounted.has_method("configure"):
+			elif (
+				screen in [Screen.HOME, Screen.JOURNEY, Screen.DAILY]
+				and _mounted.has_method("configure")
+			):
 				_mounted.call("configure", _save, _content, _config, self)
+				if (
+					screen == Screen.JOURNEY
+					and _islands != null
+					and _mounted.has_method("configure_mood")
+				):
+					_mounted.call("configure_mood", _islands.island_for_slot(_resume_slot()).mood)
+				if screen == Screen.DAILY and _mounted.has_method("configure_daily"):
+					_mounted.call("configure_daily", Daily, _wallet_owner(), Events, _islands)
 				if screen == Screen.HOME and campaign != null:
 					campaign.prepare_home(_mounted)
 			elif screen == Screen.DEBUG and _mounted.has_method("configure"):
@@ -357,6 +374,12 @@ func _active_campaign() -> RefCounted:
 	):
 		return _offline_campaign
 	return null
+
+
+## The campaign composes one economy for the whole launch; everything else shows that wallet.
+func _wallet_owner() -> Node:
+	var campaign: RefCounted = _active_campaign()
+	return campaign.economy() if campaign != null else Economy
 
 
 func _prepare_offline_level(campaign: RefCounted, level: Node, path: String) -> void:
@@ -466,6 +489,8 @@ func go_to_screen(screen: Screen) -> Error:
 		return go_home()
 	if screen == Screen.POSTCARD:
 		return go_to_postcard(_resume_slot())
+	if screen == Screen.DAILY and not Daily.is_unlocked():
+		return ERR_UNAVAILABLE
 	return _p2.route(screen, _level_slot)
 
 
@@ -475,6 +500,13 @@ func handle_back() -> Error:
 			return OK
 		if not _settings_session.can_leave():
 			return ERR_BUSY
+	if (
+		_screen == Screen.DAILY
+		and is_instance_valid(_mounted)
+		and _mounted.has_method("handle_back")
+		and _mounted.call("handle_back")
+	):
+		return OK
 	return _p2.back() if _p2 != null else ERR_UNAVAILABLE
 
 

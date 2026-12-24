@@ -156,7 +156,7 @@ Consent and ATT are resolved before any ad can be offered.
 
 ## Postcards
 
-- Each location has one postcard of `meta.postcard.pieces` pieces (starting value 4) (FR-META-02).
+- Each location has one postcard of `meta.postcard.pieces` pieces (starting value 5) (FR-META-02).
 - Each time the location's star total reaches the next multiple of `meta.postcard.piece_star_cost`
   (starting value 12), the next piece reveals, in order. With one star per level, the first piece
   reveals around slot 12, as the timeline intends.
@@ -467,8 +467,8 @@ into `game/data/config/*.json` (FR-CFG-01).
 | `economy.journal.max_entries` | 200 | 50–2000 | Sol | P2 |
 | `bonus.chest.words_required` | 10 | 1–100 | Sol | P2 |
 | `meta.stars.per_level` | 1 | 1–3 | Chris | P2 |
-| `meta.postcard.pieces` | 4 | 1–16 | Chris | P2 |
-| `meta.postcard.piece_star_cost` | 12 | 1–100 | Sol | P2 |
+| `meta.postcard.pieces` | 5 | 1–16 | Chris | P2 |
+| `meta.postcard.piece_star_cost` | 5 | 1–100 | Sol | P2 |
 | `onboarding.max_prompts_per_session` | 1 | 0–5 | Chris | P2 |
 | `iap.coins_s.amount` | 1000 | 1–100000 | Chris (Q6) | P2 |
 | `iap.coins_m.amount` | 2750 | 1–100000 | Chris (Q6) | P3 |

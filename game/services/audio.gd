@@ -3,6 +3,8 @@ extends ServiceStub
 
 const SAVE_SCRIPT: Script = preload("res://services/save.gd")
 const REGISTRY: String = "res://data/audio/cues.json"
+## Just-intoned major pentatonic; one entry per possible wheel tile.
+const STEPS: PackedFloat32Array = [1.0, 1.125, 1.25, 1.5, 1.6667, 2.0, 2.25]
 
 var _save: SAVE_SCRIPT
 var _sink: Callable
@@ -167,12 +169,15 @@ func _number(value: Variant, minimum: float, maximum: float) -> bool:
 
 
 ## @api No I/O or allocation; false means this request is unknown/unready/muted.
-func play(cue: StringName) -> bool:
+## Step picks a pentatonic pitch, so each wheel letter sings its own note.
+func play(cue: StringName, step: int = 0) -> bool:
 	var volume: float = _volume()
 	if _ad_paused or _background or volume <= 0.0 or not _entries.has(cue):
 		return false
 	var gain: float = float(_gains[cue])
-	var pitch: float = float(_entries[cue]["pitch_scale"])
+	var pitch: float = (
+		float(_entries[cue]["pitch_scale"]) * STEPS[clampi(step, 0, STEPS.size() - 1)]
+	)
 	if _sink.is_valid():
 		_sink.call(cue, gain * volume, pitch)
 	else:

@@ -1,5 +1,5 @@
 extends ScreenScaffold
-## One-region, read-only journey. Campaign completion and postcard credits stay independent.
+## Postcard album of every region. Campaign completion and postcard credits stay independent.
 
 const SAVE_SCRIPT: Script = preload("res://services/save.gd")
 const CONTENT_SCRIPT: Script = preload("res://services/content.gd")
@@ -9,14 +9,16 @@ var _content: CONTENT_SCRIPT
 var _config: CONFIG_SCRIPT
 var _nav: Node
 var _art_resolver: Callable
+var _mood: StringName = &""
 var _catalog: LocaleCatalog = LocaleCatalog.new()
 var _list: VBoxContainer
 var _empty: StatePanel
-var _heading: Label
 var _summary: Label
 var _stars: CurrencyPill
 var _rows: Array[Dictionary] = []
-var _region_complete: bool = false
+var _headings: Array[Label] = []
+var _complete: bool = false
+var _current_card: Control
 var _back_error: bool = false
 
 
@@ -36,12 +38,16 @@ func configure(
 	_art_resolver = art_resolver
 
 
+## @api Mood of the player's island tints the album sky; empty keeps the plain surface.
+func configure_mood(mood: StringName) -> void:
+	assert(not is_inside_tree())
+	_mood = mood
+
+
 func _enter_tree() -> void:
 	super._enter_tree()
 	_catalog.register_all()
 	if _list != null:
-		if not top_bar.fits_changed.is_connected(_refresh_heading):
-			top_bar.fits_changed.connect(_refresh_heading)
 		call_deferred("refresh")
 
 
@@ -52,6 +58,8 @@ func _ready() -> void:
 		_config = Config
 		_nav = Nav
 	super._ready()
+	if not _mood.is_empty():
+		apply_sky(_mood)
 	var back: IconButton = IconButton.new()
 	back.name = "Back"
 	back.configure_icon(preload("res://assets/icons/arrow-left.svg"), "journey.main.back")
@@ -60,15 +68,12 @@ func _ready() -> void:
 	_stars.name = "Stars"
 	_stars.kind = &"stars"
 	top_bar = TopBar.new()
+	top_bar.glass_title = true
 	top_bar.configure([back], "journey.main.title", [_stars])
-	_stars.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_heading = CatalogSurface.label(&"Title")
-	_heading.name = "RegionTitle"
-	body.add_child(_heading)
-	top_bar.fits_changed.connect(_refresh_heading)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "Locations"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -83,7 +88,9 @@ func _ready() -> void:
 	body.add_child(_empty)
 	_summary = CatalogSurface.label(&"Caption")
 	_summary.name = "Summary"
+	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(_summary)
+	layout_class_changed.connect(_on_layout_class_changed)
 	refresh()
 
 
@@ -93,23 +100,29 @@ func refresh() -> void:
 		return
 	_clear_rows()
 	_empty.show()
-	_region_complete = false
+	_complete = false
 	_back_error = false
 	_stars.set_value(0, false)
-	top_bar.title_key = "journey.main.title"
 	var state: Dictionary = _state()
-	if not state.is_empty():
-		var slot: int = int(state.get("current_slot", 1))
-		var region: Dictionary = _content.region_for_slot(clampi(slot, 1, _content.slot_count()))
-		if not region.is_empty() and _populate(region, state):
-			_stars.set_value(int(state.get("stars", 0)), false)
-			_region_complete = int(state.get("highest_completed_slot", 0)) >= int(region.last)
-			top_bar.title_key = (
-				region.name_key if not str(region.name_key).is_empty() else "journey.main.title"
-			)
-			_empty.hide()
+	if not state.is_empty() and _populate(state):
+		_stars.set_value(int(state.get("stars", 0)), false)
+		_complete = int(state.get("highest_completed_slot", 0)) >= _content.slot_count()
+		_empty.hide()
+	_stars.fit_value()
 	(_list.get_parent() as Control).visible = not _empty.visible
 	_refresh_copy()
+	_scroll_to_current.call_deferred()
+
+
+## The player's island opens in view; earlier regions stay one swipe away.
+func _scroll_to_current() -> void:
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_reveal_current):
+		get_tree().process_frame.connect(_reveal_current, CONNECT_ONE_SHOT)
+
+
+func _reveal_current() -> void:
+	if is_inside_tree() and is_instance_valid(_current_card):
+		(_list.get_parent() as ScrollContainer).ensure_control_visible(_current_card)
 
 
 func _state() -> Dictionary:
@@ -138,97 +151,77 @@ func _state() -> Dictionary:
 	)
 
 
-func _populate(region: Dictionary, state: Dictionary) -> bool:
-	var slot: int = int(region.first)
-	while slot <= int(region.last):
+func _populate(state: Dictionary) -> bool:
+	var grid: GridContainer = null
+	var region_id: String = ""
+	var slot: int = 1
+	while slot <= _content.slot_count():
 		var location: Dictionary = _content.location_for_slot(slot)
 		if (
 			location.is_empty()
 			or int(location.first) != slot
 			or int(location.last) < slot
-			or int(location.last) > int(region.last)
+			or int(location.last) > _content.slot_count()
 		):
 			_clear_rows()
 			return false
-		_add_location(location, state)
+		var region: Dictionary = _content.region_for_slot(slot)
+		if grid == null or str(region.get("id", "")) != region_id:
+			region_id = str(region.get("id", ""))
+			grid = _add_region(region)
+		_add_location(grid, location, state)
 		slot = int(location.last) + 1
 	return not _rows.is_empty()
 
 
-func _add_location(location: Dictionary, state: Dictionary) -> void:
+func _add_region(region: Dictionary) -> GridContainer:
+	var heading: Label = CatalogSurface.label(&"Subtitle")
+	heading.name = "Region_" + str(region.get("id", "campaign"))
+	heading.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	heading.set_meta(&"key", str(region.get("name_key", "")))
+	heading.visible = not str(region.get("name_key", "")).is_empty()
+	_list.add_child(heading)
+	heading.add_theme_stylebox_override("normal", CatalogSurface.glass(self))
+	_headings.append(heading)
+	var grid: GridContainer = GridContainer.new()
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grid.columns = _columns()
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", Tokens.Space.S)
+	grid.add_theme_constant_override("v_separation", Tokens.Space.S)
+	_list.add_child(grid)
+	return grid
+
+
+func _columns() -> int:
+	return Tokens.Album.COLUMNS_TABLET if layout_class == &"TABLET" else Tokens.Album.COLUMNS
+
+
+func _add_location(grid: GridContainer, location: Dictionary, state: Dictionary) -> void:
 	var first: int = int(location.first)
 	var count: int = int(location.last) - first + 1
 	var done: int = clampi(int(state.get("highest_completed_slot", 0)) - first + 1, 0, count)
 	var locked: bool = int(state.get("current_slot", 1)) < first
 	var total: int = _config.get_int(&"meta.postcard.pieces")
 	var pieces: int = clampi(int(state.get("location_pieces", {}).get(location.id, 0)), 0, total)
-	var card: Card = Card.new()
+	var card: AlbumCard = AlbumCard.new()
 	card.name = "Location_" + str(location.id)
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.title_key = (
-		location.name_key if not str(location.name_key).is_empty() else "journey.location.title"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var status: StringName = &"locked" if locked else (&"complete" if done == count else &"current")
+	card.configure(
+		location.name_key if not str(location.name_key).is_empty() else "journey.location.title",
+		status,
+		_image(location),
+		total,
+		pieces
 	)
-	card.sublabel_key = (
-		"journey.location.locked"
-		if locked
-		else ("journey.location.complete" if done == count else "journey.location.current")
-	)
-	card.disabled = locked
-	card.highlighted = not locked and done < count
-	card.action_key = "postcard.main.open" if not locked else ""
-	card.action_requested.connect(_open_postcard.bind(first))
-	var column: VBoxContainer = VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", Tokens.Space.S)
-	var badge: Badge = Badge.new()
-	badge.kind = &"lock"
-	badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.visible = locked
-	column.add_child(badge)
-	var image: Texture2D = _image(location)
-	if image != null:
-		var postcard: LocationPostcard = LocationPostcard.new()
-		postcard.name = "Postcard"
-		postcard.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		postcard.configure(image, total, pieces, &"thumb")
-		column.add_child(postcard)
-	else:
-		var missing: Label = CatalogSurface.label(&"Caption")
-		missing.text = tr("journey.location.missing_art")
-		missing.name = "MissingArt"
-		column.add_child(missing)
-	var progress: CatalogProgressBar = CatalogProgressBar.new()
-	progress.name = "PieceProgress"
-	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	progress.set_value(float(pieces) / total, false)
-	column.add_child(progress)
-	var credits: Label = CatalogSurface.label(&"Caption")
-	credits.name = "Pieces"
-	column.add_child(credits)
-	var completed: Label = CatalogSurface.label(&"Caption")
-	completed.name = "CompletedLevels"
-	column.add_child(completed)
-	var note: Label = CatalogSurface.label(&"Caption")
-	note.name = "Availability"
-	column.add_child(note)
-	assert(card.configure_body(column) == OK)
-	_list.add_child(card)
-	_rows.append(
-		{
-			"card": card,
-			"body": column,
-			"credits": credits,
-			"completed": completed,
-			"note": note,
-			"first": first,
-			"count": count,
-			"done": done,
-			"pieces": pieces,
-			"total": total,
-			"locked": locked
-		}
-	)
+	card.pressed.connect(_open_postcard.bind(first))
+	grid.add_child(card)
+	if status == &"current":
+		_current_card = card
+	_rows.append({"card": card, "first": first, "count": count, "done": done, "locked": locked})
 
 
 func _image(location: Dictionary) -> Texture2D:
@@ -248,28 +241,17 @@ func _refresh_copy() -> void:
 	_summary.text = (
 		tr("journey.main.back_failed")
 		if _back_error
-		else (tr("journey.region.complete") if _region_complete else "")
+		else (tr("journey.main.complete") if _complete else "")
 	)
 	_summary.visible = not _summary.text.is_empty()
-	_refresh_heading(top_bar.fits)
+	for heading: Label in _headings:
+		heading.text = tr(str(heading.get_meta(&"key")))
 	for row: Dictionary in _rows:
-		row.credits.text = tr("journey.location.pieces") % [row.pieces, row.total]
-		row.completed.text = (
-			(
-				tr("journey.location.completed_range")
-				% [row.first, row.first + row.done - 1, row.done, row.count]
-			)
-			if row.done > 0
-			else tr("journey.location.completed_none") % row.count
-		)
-		row.note.text = (
+		row.card.caption_text = (
 			tr("journey.location.unlock") % row.first
 			if row.locked
-			else tr("postcard.main.open_hint")
+			else tr("journey.location.levels") % [row.done, row.count]
 		)
-		var missing: Label = row.body.get_node_or_null("MissingArt")
-		if missing != null:
-			missing.text = tr("journey.location.missing_art")
 
 
 func _go_back() -> void:
@@ -278,19 +260,19 @@ func _go_back() -> void:
 		_refresh_copy()
 
 
-func _refresh_heading(fits: bool) -> void:
-	if _heading != null:
-		_heading.text = tr(top_bar.title_key)
-		_heading.visible = not fits
-
-
 func _clear_rows() -> void:
-	var previous: Array[Dictionary] = _rows
-	_rows = []
-	for row: Dictionary in previous:
-		_list.remove_child(row.card)
-		row.card.free()
-		row.body.free()
+	_rows.clear()
+	_headings.clear()
+	_current_card = null
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.free()
+
+
+func _on_layout_class_changed(_value: StringName) -> void:
+	for child: Node in _list.get_children():
+		if child is GridContainer:
+			(child as GridContainer).columns = _columns()
 
 
 func _notification(what: int) -> void:
@@ -300,9 +282,6 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
-	if top_bar != null and top_bar.fits_changed.is_connected(_refresh_heading):
-		top_bar.fits_changed.disconnect(_refresh_heading)
-	_clear_rows()
 	_catalog.unregister()
 	super._exit_tree()
 

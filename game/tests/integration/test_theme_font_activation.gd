@@ -5,6 +5,13 @@ const NAV_SCRIPT: GDScript = preload("res://services/nav.gd")
 const SAVE_SCRIPT: GDScript = preload("res://services/save.gd")
 const CONFIG_SCRIPT: GDScript = preload("res://services/config.gd")
 const CONTENT_SCRIPT: GDScript = preload("res://services/content.gd")
+const SERIF: Dictionary[String, String] = {
+	"DISPLAY": "extrabold",
+	"TITLE": "bold",
+	"SUBTITLE": "bold",
+	"TILE_LETTER": "extrabold",
+	"PREVIEW": "extrabold"
+}
 const NAMES: Dictionary = {
 	"regular": 400, "semibold": 600, "bold": 700, "extrabold": 800, "numeric": 700
 }
@@ -114,6 +121,10 @@ func test_themes_bind_fonts_at_every_size_and_contrast() -> void:
 				"TILE_LETTER",
 				"PREVIEW"
 			]:
+				if token in SERIF:
+					var serif: String = "res://assets/fonts/fraunces_%s.tres" % SERIF[token]
+					assert_same(theme.get_font(StringName(token), &"Type"), load(serif) as Font)
+					continue
 				var name: String = (
 					"numeric"
 					if token == "NUMERIC"

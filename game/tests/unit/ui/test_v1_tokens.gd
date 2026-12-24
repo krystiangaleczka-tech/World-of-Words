@@ -48,7 +48,7 @@ func test_palette_names_match_and_css_mirrors_every_typed_constant() -> void:
 	var classes: Dictionary = source.get_script_constant_map()
 	var default_palette: Dictionary = (classes["Palette"] as GDScript).get_script_constant_map()
 	var hc_palette: Dictionary = (classes["PaletteHC"] as GDScript).get_script_constant_map()
-	assert_eq(default_palette.size(), 19)
+	assert_eq(default_palette.size(), 22)
 	assert_eq(default_palette.keys(), hc_palette.keys())
 	var css_path: String = ProjectSettings.globalize_path("res://../docs/design/tokens.css")
 	var css: String = FileAccess.get_file_as_string(css_path)
@@ -88,7 +88,7 @@ func test_type_weights_and_accepted_geometry() -> void:
 	for token: String in weights:
 		assert_eq(values.get(token + "_WEIGHT"), weights[token], token)
 	assert_eq(Tokens.Layout.WHEEL_MIN, 450)
-	assert_eq(Tokens.Type.CELL_LETTER_RATIO, 0.62)
+	assert_eq(Tokens.Type.CELL_LETTER_RATIO, 0.66)
 	assert_eq(Tokens.Radius.CELL_RATIO, 0.18)
 	assert_gte(
 		(
@@ -114,7 +114,8 @@ func test_declared_text_background_pairs_have_required_contrast() -> void:
 		["TEXT", "SURFACE_ALT"],
 		["TEXT", "TILE"],
 		["TEXT", "CELL_EMPTY"],
-		["TEXT", "CELL_FILLED"],
+		["CELL_LETTER", "CELL_FILLED"],
+		["TEXT", "GLASS"],
 		["TEXT", "CELL_HINTED"],
 		["TEXT_MUTED", "BG"],
 		["TEXT_MUTED", "SURFACE"],
@@ -132,6 +133,14 @@ func test_declared_text_background_pairs_have_required_contrast() -> void:
 		var floor_ratio: float = 7.0 if group == "PaletteHC" else 4.5
 		for pair: Array in pairs:
 			assert_gte(_contrast(values[pair[0]], values[pair[1]]), floor_ratio, group + str(pair))
+
+
+func test_island_accents_keep_white_text_readable() -> void:
+	for theme_name: StringName in CampaignIslands.THEMES:
+		for mood: StringName in CampaignIslands.MOODS:
+			var accent: Color = Tokens.island_accent(theme_name, mood)
+			assert_gte(_contrast(Color.WHITE, accent), 4.5, "%s %s" % [theme_name, mood])
+			assert_eq(Tokens.sky(mood).size(), 2)
 
 
 func _properties(block: String) -> Dictionary:

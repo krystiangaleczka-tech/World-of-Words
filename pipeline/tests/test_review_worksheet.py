@@ -11,10 +11,11 @@ from wordgame_pipeline.familiarity_report import build_report
 from wordgame_pipeline.p1 import read_json
 from wordgame_pipeline.review_worksheet import export_worksheet
 
+from pipeline.tests.p1_snapshot import CONTENT, PIPELINE
+
 
 def test_actual_roundtrip_retains_all_103_proposals(tmp_path: Path) -> None:
-    root = Path(__file__).parents[1]
-    content = root.parent / "game/content"
+    root, content = PIPELINE, CONTENT
     catalog = root / "reviews/pl/familiarity.csv"
     report = build_report(root, content, catalog)
     before = copy.deepcopy(report)

@@ -156,7 +156,11 @@ func _draw() -> void:
 			draw_line(end + offset, wing + offset, shadow, Tokens.Action.OUTLINE_WIDTH, true)
 			draw_line(end, wing, ink, Tokens.Action.OUTLINE_WIDTH, true)
 	else:
-		var rect: Rect2 = Rect2(_cursor - Vector2(Tokens.Space.M, 0), Vector2.ONE * Tokens.Space.XL)
+		var accent: Color = get_theme_color(&"PRIMARY", &"Palette")
+		draw_circle(_cursor, Tokens.Tutorial.HALO, Color(accent, Tokens.Tutorial.HALO_ALPHA))
+		draw_circle(_cursor, Tokens.Tutorial.TOUCH, Color(accent, OPACITY), true, -1.0, true)
+		var side: float = Tokens.Tutorial.HAND
+		var rect: Rect2 = Rect2(_cursor - Vector2(side * 0.42, side * 0.06), Vector2.ONE * side)
 		draw_texture_rect(GLYPH, Rect2(rect.position + offset, rect.size), false, shadow)
 		draw_texture_rect(GLYPH, rect, false, ink)
 

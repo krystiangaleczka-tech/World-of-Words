@@ -64,13 +64,17 @@ func test_imported_cues_gain_pitch_and_live_mute() -> void:
 	assert_eq(played.size(), CUES.size())
 	assert_almost_eq(float(played[0]["gain"]), db_to_linear(-12.0) * 0.5, 0.00001)
 	assert_eq(played[0]["pitch"], 1.0)
-	assert_eq(played[4]["gain"], db_to_linear(-18.0) * 0.5)
+	assert_eq(played[4]["gain"], db_to_linear(-14.0) * 0.5)
 	assert_false(audio.play(&"unknown"))
 	assert_eq(save.set_setting(&"sfx_volume", 0.0), OK)
 	assert_false(audio.play(&"tile_touch"))
-	assert_eq(played.size(), 6)
+	assert_eq(played.size(), CUES.size())
 	assert_eq(save.set_setting(&"sfx_volume", 1.0), OK)
 	assert_true(audio.play(&"tile_touch"))
+	assert_true(audio.play(&"tile_touch", 5), "each wheel letter has its own note")
+	assert_almost_eq(float(played.back()["pitch"]), 2.0, 0.00001)
+	assert_true(audio.play(&"tile_touch", 99), "unknown steps clamp to the last note")
+	assert_almost_eq(float(played.back()["pitch"]), 2.25, 0.00001)
 
 
 func test_real_voices_are_bounded_and_update_on_setting_changes() -> void:
@@ -83,7 +87,7 @@ func test_real_voices_are_bounded_and_update_on_setting_changes() -> void:
 	for child: Node in audio.get_children():
 		var player: AudioStreamPlayer = child as AudioStreamPlayer
 		assert_true(player.stream is AudioStreamWAV)
-		assert_almost_eq(player.volume_linear, db_to_linear(-12.0) * 0.25, 0.00001)
+		assert_almost_eq(player.volume_linear, db_to_linear(-8.0) * 0.25, 0.00001)
 	assert_eq(save.set_setting(&"sfx_volume", 0.0), OK)
 	for child: Node in audio.get_children():
 		assert_false((child as AudioStreamPlayer).playing)

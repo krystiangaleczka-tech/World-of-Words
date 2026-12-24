@@ -15,7 +15,9 @@ var _active: bool = false
 func mount(host: LevelScreen, save: Node, area: Control) -> void:
 	_host = host
 	_save = save
-	caption = CatalogSurface.label(&"Caption")
+	caption = CatalogSurface.label(&"Body")
+	caption.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	caption.add_theme_stylebox_override("normal", CatalogSurface.glass(host))
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	host.body.add_child(caption)
@@ -98,7 +100,24 @@ func _touch(event: InputEvent) -> void:
 		hand.hide_for_touch()
 
 
+## The pill hugs its text; long translations and large text wrap inside the screen instead.
+func _fit_caption() -> void:
+	var text_width: float = (
+		caption
+		. get_theme_font(&"font")
+		. get_string_size(
+			caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption.get_theme_font_size(&"font_size")
+		)
+		. x
+	)
+	var room: float = _host.content_width()
+	var width: float = text_width + Tokens.Space.M * 2 + Tokens.Space.S
+	caption.custom_minimum_size.x = minf(width, room)
+
+
 func layout() -> void:
+	if is_instance_valid(caption) and is_inside_tree():
+		_fit_caption()
 	if not is_instance_valid(hand) or not _active or _accepted or not is_inside_tree():
 		return
 	var level: LevelData = _host.controller.get_board().get_level()

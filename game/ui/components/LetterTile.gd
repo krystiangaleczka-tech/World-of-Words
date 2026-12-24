@@ -24,7 +24,7 @@ var disabled: bool = false:
 	set(value):
 		disabled = value
 		queue_redraw()
-var _surface: StyleBoxFlat = StyleBoxFlat.new()
+var _paint: CeramicPaint = CeramicPaint.new()
 var _from_scale: float = 1.0
 var _elapsed: float = 0.0
 
@@ -73,31 +73,35 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	var center: Vector2 = size / 2.0
-	var radius: float = minf(size.x, size.y) / 2.0
-	_surface.bg_color = get_theme_color(&"TILE_SELECTED" if selected else &"TILE", &"Palette")
-	_surface.set_corner_radius_all(int(radius))
-	_surface.shadow_size = get_theme_constant(&"LOW", &"Elevation")
-	_surface.shadow_offset.y = get_theme_constant(&"LOW_OFFSET_Y", &"Elevation")
-	_surface.shadow_color = get_theme_color(&"LOW_COLOR", &"Elevation")
-	_surface.border_color = get_theme_color(&"STROKE", &"Palette")
-	_surface.set_border_width_all(Tokens.Action.OUTLINE_WIDTH if disabled else 0)
-	draw_style_box(_surface, Rect2(Vector2.ZERO, size))
-	var font: Font = get_theme_font(&"font", &"TileLetter")
-	var font_size: int = mini(
-		get_theme_font_size(&"font_size", &"TileLetter"),
-		int(size.y * Tokens.Type.CELL_LETTER_RATIO)
+	var side: float = minf(size.x, size.y)
+	var depth: float = side * Tokens.Ceramic.DEPTH_RATIO
+	_paint.raised(
+		self,
+		Rect2(Vector2.ZERO, size),
+		get_theme_color(&"TILE_SELECTED" if selected else &"TILE", &"Palette"),
+		side / 2.0,
+		depth,
+		Tokens.Elevation.LOW
 	)
-	if font_size <= 0:
-		return
-	var width: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var baseline: float = (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
-	draw_string(
-		font,
-		center + Vector2(-width / 2.0, baseline),
+	if get_theme_color(&"GLASS", &"Palette").a >= 1.0:
+		draw_arc(
+			size / 2.0,
+			side / 2.0 - Tokens.Action.OUTLINE_WIDTH / 2.0,
+			0,
+			TAU,
+			Tokens.Space.L,
+			get_theme_color(&"STROKE", &"Palette"),
+			Tokens.Action.OUTLINE_WIDTH,
+			true
+		)
+	CeramicPaint.letter(
+		self,
+		get_theme_font(&"font", &"TileLetter"),
 		letter,
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		font_size,
+		size / 2.0 - Vector2(0, depth / 2.0),
+		mini(
+			get_theme_font_size(&"font_size", &"TileLetter"),
+			int(size.y * Tokens.Type.CELL_LETTER_RATIO)
+		),
 		get_theme_color(&"ON_PRIMARY" if selected else &"TEXT", &"Palette")
 	)

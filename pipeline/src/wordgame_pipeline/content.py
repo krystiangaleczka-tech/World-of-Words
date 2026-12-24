@@ -17,6 +17,9 @@ from .validate import SchemaRegistry, validate_level
 from .validate.locks import load_release_lock, verify_release_lock
 from .validate.manifest import validate_manifest_metadata
 
+MIN_ISLAND_TILES = 4
+SUPPLEMENT_KEY = "supplement"
+
 
 def digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
@@ -49,9 +52,17 @@ def bundle(directory: Path, registry: SchemaRegistry) -> tuple[list[dict], bytes
     if canonical_bytes(manifest) != raw:
         raise ValueError("Manifest must be canonical JSON")
     expected = {"manifest.json"} | {p["file"] for p in manifest["packs"]}
+    postcards = {location["postcard"] for location in manifest.get("locations", [])}
+    daily = manifest.get("daily")
+    if daily is not None:
+        expected.add(daily["file"])
+    folders = {"packs", "postcards"} if postcards else {"packs"}
     actual = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
-    if actual != expected or any(
-        p.is_dir() and p.relative_to(directory).as_posix() != "packs" for p in directory.rglob("*")
+    # Godot keeps one import sidecar beside each postcard texture.
+    sidecars = {f"{postcard}.import" for postcard in postcards}
+    if actual - sidecars != expected | postcards or any(
+        p.is_dir() and p.relative_to(directory).as_posix() not in folders
+        for p in directory.rglob("*")
     ):
         raise ValueError("Missing or unmanaged content files")
     levels: list[dict] = []
@@ -86,7 +97,45 @@ def bundle(directory: Path, registry: SchemaRegistry) -> tuple[list[dict], bytes
     return levels, raw
 
 
-def validate_levels(levels: list[dict], index: WordIndex, registry: SchemaRegistry) -> None:
+def daily_levels(directory: Path, registry: SchemaRegistry, lang: str) -> list[dict]:
+    """Daily pool declared by the bundled manifest; [] when daily has not shipped."""
+    manifest = parse_json((directory / "manifest.json").read_text("utf-8"))
+    entry = manifest.get("daily")
+    if entry is None:
+        return []
+    data = (directory / entry["file"]).read_bytes()
+    if digest(data) != entry["sha256"]:
+        raise ValueError("Daily pack hash mismatch")
+    pack = parse_json(data.decode("utf-8"))
+    registry.validate_schema("pack", pack)
+    if canonical_bytes(pack) != data or pack["kind"] != "daily":
+        raise ValueError("Daily pack must be canonical daily JSON")
+    if len(pack["levels"]) != entry["count"]:
+        raise ValueError("Daily level count mismatch")
+    for number, level in enumerate(pack["levels"], 1):
+        if level["id"] != f"{lang}-d-{number:06d}":
+            raise ValueError("Daily identity mismatch")
+    return pack["levels"]
+
+
+def validate_daily(
+    daily: list[dict], campaign: list[dict], index: WordIndex, registry: SchemaRegistry
+) -> None:
+    wheels = {"".join(sorted(level["letters"])) for level in campaign}
+    answers = {frozenset(p["w"] for p in level["words"]) for level in campaign}
+    for level in daily:
+        validate_level(level, index, registry)
+        wheel = "".join(sorted(level["letters"]))
+        words = frozenset(p["w"] for p in level["words"])
+        if wheel in wheels or words in answers:
+            raise ValueError("Daily puzzle duplicates another wheel or answer set")
+        wheels.add(wheel)
+        answers.add(words)
+
+
+def validate_levels(
+    levels: list[dict], index: WordIndex, registry: SchemaRegistry, *, islands: bool = False
+) -> None:
     last: dict[str, int] = {}
     tiles = 3
     if len(levels) < 15:
@@ -102,7 +151,9 @@ def validate_levels(levels: list[dict], index: WordIndex, registry: SchemaRegist
             raise ValueError("P1 onboarding must be handmade without landmarks")
         if level["source"] == "generated":
             count = len(level["letters"])
-            if not tiles <= count <= 7 or level["landmark"]:
+            # Island campaigns follow a saw-tooth curve; P1 campaigns only grow.
+            smallest = MIN_ISLAND_TILES if islands else tiles
+            if not smallest <= count <= 7 or level["landmark"]:
                 raise ValueError("P1 automatic wheel size/order mismatch")
             tiles = count
         for placement in level["words"]:
@@ -110,6 +161,17 @@ def validate_levels(levels: list[dict], index: WordIndex, registry: SchemaRegist
             if slot - last.get(word, -100) < 100:
                 raise ValueError(f"Crossword word spacing conflict at slot {slot}")
             last[word] = slot
+
+
+def verify_supplement(root: Path, lang: str, evidence: dict) -> None:
+    """Records may come from the committed island input, never from an unnamed source."""
+    from .islands import load_input, records, supplement
+
+    data, input_sha256 = load_input(root, lang)
+    if evidence[SUPPLEMENT_KEY] != supplement(data, input_sha256):
+        raise ValueError("Stale island campaign input")
+    if evidence["records"] != records(data):
+        raise ValueError("Island campaign words differ from their reviewed input")
 
 
 def validate_content(
@@ -181,8 +243,10 @@ def validate_content(
             "tiers_sha256",
             "records",
         }
-        if not isinstance(evidence, dict) or set(evidence) != keys:
+        if not isinstance(evidence, dict) or set(evidence) - {SUPPLEMENT_KEY} != keys:
             raise ValueError("Invalid content evidence fields")
+        if SUPPLEMENT_KEY in evidence:
+            verify_supplement(root, config.lang, evidence)
         if canonical_bytes(evidence) != evidence_raw:
             raise ValueError("Content evidence must be canonical JSON")
         if (
@@ -224,7 +288,9 @@ def validate_content(
                 raise ValueError("Explicit handmade layout changed")
     if evidence["handmade_sha256"] != handmade_hash:
         raise ValueError("Stale handmade evidence")
-    validate_levels(levels, index, registry)
+    islands = "locations" in parse_json(manifest_raw.decode("utf-8"))
+    validate_levels(levels, index, registry, islands=islands)
+    validate_daily(daily_levels(directory, registry, config.lang), levels, index, registry)
     if prepare:
         _write_atomic(evidence_path, canonical_bytes(evidence))
     return len(levels)

@@ -48,7 +48,7 @@ table, made by the planner.
 | `core.progress` | `game/core/progress/` | slot advance, unlock rules, stars, postcard pieces |
 | `core.ads` | `game/core/ad_policy/` | `should_show_interstitial` |
 | `core.daily` | `game/core/daily/` | day keys, daily pick (decision 0003) |
-| `core.streak` | `game/core/streak/` | streak, freeze, repair |
+| `core.streak` | `game/core/daily/` | streak and freeze rules live beside the daily pick; repair arrives with ads |
 | `services.config` | `game/services/config.gd`, `game/services/config/` | remote config, A/B buckets |
 | `services.save` | `game/services/save.gd`, `game/services/save/` (migrations), `game/tests/fixtures/save/` | hotspot |
 | `services.progress` | `game/services/progress.gd`, `game/services/progress/` | |

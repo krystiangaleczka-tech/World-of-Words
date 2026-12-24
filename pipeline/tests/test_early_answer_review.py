@@ -6,8 +6,8 @@ import pytest
 from wordgame_pipeline.config import canonical_bytes
 from wordgame_pipeline.familiarity_report import build_report, early_issues, main
 
-PIPELINE = Path(__file__).parents[1]
-CONTENT = PIPELINE.parent / "game/content"
+from pipeline.tests.p1_snapshot import CONTENT, PIPELINE
+
 CATALOG = PIPELINE / "reviews/pl/familiarity.csv"
 
 

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://wwvyceu514np"
+
+[deps]
+
+files=["res://locale/daily.pl.translation", "res://locale/daily.en.translation"]
+
+source_file="res://locale/daily.csv"
+dest_files=["res://locale/daily.pl.translation", "res://locale/daily.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

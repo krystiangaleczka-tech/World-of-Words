@@ -2,15 +2,13 @@
 
 import json
 import shutil
-from pathlib import Path
 
 import pytest
 from wordgame_pipeline.config import canonical_bytes, load_config
 from wordgame_pipeline.content import digest, validate_content
 from wordgame_pipeline.p1 import check, main
 
-PIPELINE = Path(__file__).parents[1]
-REPO = PIPELINE.parent
+from pipeline.tests.p1_snapshot import PIPELINE, REPO
 
 
 def workspace(tmp_path):

@@ -34,6 +34,8 @@ func _connect_events() -> void:
 	_events.already_found.connect(_on_already)
 	_events.invalid_word.connect(_on_invalid)
 	_events.level_completed.connect(_on_complete)
+	_events.shuffle_performed.connect(_on_shuffle)
+	_events.hint_used.connect(_on_hint)
 
 
 func _disconnect_events() -> void:
@@ -45,11 +47,23 @@ func _disconnect_events() -> void:
 	_events.already_found.disconnect(_on_already)
 	_events.invalid_word.disconnect(_on_invalid)
 	_events.level_completed.disconnect(_on_complete)
+	_events.shuffle_performed.disconnect(_on_shuffle)
+	_events.hint_used.disconnect(_on_hint)
 
 
-func _on_tile(_index: int) -> void:
+func _on_tile(index: int) -> void:
 	if is_instance_valid(_audio):
-		_audio.play(&"tile_touch")
+		_audio.play(&"tile_touch", index)
+
+
+func _on_shuffle(_slot: int) -> void:
+	if is_instance_valid(_audio):
+		_audio.play(&"shuffle")
+
+
+func _on_hint() -> void:
+	if is_instance_valid(_audio):
+		_audio.play(&"hint")
 
 
 func _on_word(_word: String) -> void:

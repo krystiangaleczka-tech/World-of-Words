@@ -105,6 +105,42 @@
       "upstream_sha256": "bc0651476bc7fdefa8d033f7b7572f9c8712aaca3b9196488442e6b4e76ed2a4",
       "sha256": "8c9caabcc70cba83d85704f6f73879822e1d4ed49916ab1b6f90d4fed705d887",
       "usage": "reward"
+    },
+    "flame": {
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/70562c1ee1c4fdcf736fe97bc893fb8511927934/icons/flame.svg",
+      "upstream_sha256": "cede1462a46a7a3b3daf9d101f0b59484b1d882a4c42a75670810a6d4f8d42fb",
+      "sha256": "07a1af36dd276021499633cbb9e772795749589da8c630f3fbb6b268b99f2f0b",
+      "usage": "daily streak"
+    },
+    "snowflake": {
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/70562c1ee1c4fdcf736fe97bc893fb8511927934/icons/snowflake.svg",
+      "upstream_sha256": "9b77c3f6fbd49a7669cc530f8e9d6216ff652457c16e27b2c4eb4d81ac7c4bdd",
+      "sha256": "c5e51cc0cfb38381d5cfd3d935abe7e31753d0844fd27d97d6d24b56519f7a48",
+      "usage": "streak freeze"
+    },
+    "calendar-days": {
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/70562c1ee1c4fdcf736fe97bc893fb8511927934/icons/calendar-days.svg",
+      "upstream_sha256": "9330eb8d7c4989e97b6361314abbf02953243c602874725c9e58ceca00da3bd7",
+      "sha256": "5702706f9ef7f8cbf6033f2397f081d4018739caddfbd0104dcd49efdb7cd0cf",
+      "usage": "daily puzzle"
+    },
+    "mail": {
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/70562c1ee1c4fdcf736fe97bc893fb8511927934/icons/mail.svg",
+      "upstream_sha256": "3236a51d5b8ce9b0528cf2e6ad07e527bd636dded6f5a9d656072052b99caea8",
+      "sha256": "d80d9bf012deff186a2ed576f933da74b9402e8a789761e81a459534824eb598",
+      "usage": "postcard album"
+    },
+    "trophy": {
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/70562c1ee1c4fdcf736fe97bc893fb8511927934/icons/trophy.svg",
+      "upstream_sha256": "c641553befdb899b2eb01075c0962c73b4b0e0d1835d9d407f5d5d4d70f77d03",
+      "sha256": "6874e338e3ab2860b52d34ac5e3b838b4847a25ea4000818cc598f485d0cbda7",
+      "usage": "daily complete"
+    },
+    "arrow-right": {
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/70562c1ee1c4fdcf736fe97bc893fb8511927934/icons/arrow-right.svg",
+      "upstream_sha256": "288397fdb73bb4f783cf9eabb726ff47357df1d4e3f1201dd748090579f108b9",
+      "sha256": "80e572cc5797354130c22767f48c360254ff4cbe267bf4ae53580135a48d22e9",
+      "usage": "next page"
     }
   },
   "licence": {

@@ -1,0 +1,109 @@
+import cv2, numpy as np, glob, os, sys
+SRC='/home/claude/work/src/'
+OUT='/home/claude/work/art/'
+W,H=1080,1620
+rng=np.random.default_rng(7)
+grain=cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype(np.float32),(0,0),1.1)
+grain2=cv2.resize(cv2.GaussianBlur(rng.normal(0,1,(H//6,W//6)).astype(np.float32),(0,0),1.5),(W,H),interpolation=cv2.INTER_CUBIC)
+grain=(grain/grain.std()*0.7+grain2/grain2.std()*0.5)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32); ny=yy/H; nx=xx/W
+def load(p):
+    im=cv2.imread(p,cv2.IMREAD_COLOR)
+    im=cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4)
+    b=cv2.GaussianBlur(im,(0,0),2.2); im=cv2.addWeighted(im,1.7,b,-0.7,0)
+    return im.astype(np.float32)/255
+def sky(im):
+    hsv=cv2.cvtColor((np.clip(im,0,1)*255).astype(np.uint8),cv2.COLOR_BGR2HSV)
+    h,s,v=[hsv[...,i].astype(np.float32) for i in range(3)]
+    cand=((v>165)&(((h>75)&(h<130))|(s<62)|((h<27)&(s<135)&(v>196)&(ny<0.34)))).astype(np.uint8)
+    cand[int(H*0.62):]=0
+    cand=cv2.morphologyEx(cand,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))
+    cand=cv2.morphologyEx(cand,cv2.MORPH_OPEN,np.ones((5,5),np.uint8))
+    n,lab,st,_=cv2.connectedComponentsWithStats(cand)
+    keep=np.zeros_like(cand)
+    for i in range(1,n):
+        if st[i,cv2.CC_STAT_AREA]>2500 and st[i,cv2.CC_STAT_TOP]<H*0.42: keep[lab==i]=1
+    return cv2.GaussianBlur(keep.astype(np.float32),(0,0),2.5)
+def col(b,g,r): return np.array([b,g,r],np.float32)/255
+def lerp(a,b,t): return a+(b-a)*t
+def grad(stops):
+    out=np.zeros((H,W,3),np.float32)
+    ys=np.array([s[0] for s in stops]); cs=np.array([s[1] for s in stops])
+    for c in range(3): out[...,c]=np.interp(ny,ys,cs[:,c])
+    return out
+def finish(im,g=0.012): return np.clip(im+grain[...,None]*g,0,1)
+def day(im,m):
+    hsv=cv2.cvtColor(np.clip(im,0,1),cv2.COLOR_BGR2HSV); hsv[...,1]=np.clip(hsv[...,1]*1.16,0,1)
+    im=cv2.cvtColor(hsv,cv2.COLOR_HSV2BGR)
+    return finish(np.clip((im-0.5)*1.06+0.5,0,1))
+def dusk(im,m):
+    lum=im.mean(2,keepdims=True)
+    land=im*col(150,196,255)*1.02
+    land=lerp(col(96,48,84)*1.0,land,np.clip(lum*1.55,0,1)**0.8)
+    g=grad([(0,col(150,92,118)),(0.18,col(140,118,205)),(0.34,col(122,160,250)),(0.5,col(150,206,255)),(1,col(150,206,255))])
+    s=lerp(g,np.ones_like(g),0.0)*(0.62+0.5*lum)
+    out=lerp(land,s,m[...,None]*0.86)
+    glow=np.exp(-(((nx-0.62)/0.42)**2+((ny-0.40)/0.17)**2))[...,None]
+    out=1-(1-out)*(1-glow*col(70,150,255)*0.42)
+    return finish(np.clip((out-0.5)*1.05+0.51,0,1))
+WIN={'foothills-meadow':[(.775,.462,7)],'foothills-refuge':[(.675,.432,11)],'foothills':[(.745,.62,11)],'orchard-path':[(.71,.343,4),(.625,.355,4),(.655,.35,4)],
+'river-stone-bridge':[(.25,.505,7),(.315,.50,7),(.40,.565,7),(.485,.565,7),(.335,.413,5),(.63,.562,4),(.80,.571,4)],'river-watermill':[(.905,.44,22),(.155,.41,6),(.215,.432,6),(.29,.43,6)],
+'river':[(.49,.588,6),(.735,.605,9),(.80,.607,9),(.88,.605,9)],'lake':[],'lake-headland':[(.78,.475,4)]}
+def lights(out,name,k):
+    core=np.zeros((H,W),np.float32)
+    for x,y,r in WIN.get(name,[]):
+        x,y=int(x*W),int(y*H); r=int(r*1.0)
+        cv2.rectangle(core,(x-int(r*.8),y-r),(x+int(r*.8),y+r),1.0,-1,cv2.LINE_AA)
+    core=cv2.GaussianBlur(core,(0,0),1.6)
+    g1=cv2.GaussianBlur(core,(0,0),14)*5; g2=cv2.GaussianBlur(core,(0,0),52)*26
+    g=np.clip(core*1.0+np.minimum(g1,.55)+np.minimum(g2,.34),0,1)[...,None]*k
+    return 1-(1-out)*(1-g*col(96,196,255))
+def night(im,m,seed,name=''):
+    r=np.random.default_rng(seed)
+    lum=im.mean(2,keepdims=True)
+    gray=lerp(np.repeat(lum,3,2),im,0.62)
+    land=gray*col(205,150,96)*0.95
+    land=lerp(col(54,26,14),land,np.clip(lum*1.25,0,1))
+    g=grad([(0,col(82,38,24)),(0.25,col(122,66,38)),(0.5,col(170,120,82)),(1,col(170,120,82))])
+    s=g*(0.55+0.6*lum)
+    out=lerp(land,s,m[...,None]*0.92)
+    mx,my=(0.33,0.10) if name=='river-watermill' else (0.60,0.17) if name=='lake-birches' else (0.74,0.135)
+    d=np.sqrt(((nx-mx)*W)**2+((ny-my)*H)**2)
+    halo=np.exp(-(d/230)**2)[...,None]*0.5+np.exp(-(d/90)**2)[...,None]*0.35
+    out=1-(1-out)*(1-halo*col(235,215,190)*(0.35+0.65*m[...,None]))
+    disc=np.clip(57-d,0,1); bite=np.clip(50-np.sqrt(((nx-mx)*W-24)**2+((ny-my)*H+14)**2),0,1)
+    moon=(disc*(1-bite*0.0))[...,None]
+    tex=0.94+0.05*grain2[...,None]
+    out=lerp(out,col(214,240,252)*tex,moon*np.maximum(m[...,None],0.25))
+    st=np.zeros((H,W),np.float32)
+    for _ in range(230):
+        x,y=r.integers(6,W-6),int(r.random()**1.3*H*0.55)
+        if m[y,x]>0.9:
+            rad=r.choice([1,1,1,2,2,3]); cv2.circle(st,(int(x),y),int(rad),float(r.uniform(.45,1)),-1,cv2.LINE_AA)
+    st=np.maximum(st,cv2.GaussianBlur(st,(0,0),5)*2.2)
+    out=1-(1-out)*(1-np.clip(st,0,1)[...,None]*col(255,246,232)*0.95)
+    out=lights(out,name,1.0)
+    return finish(np.clip(out,0,1),0.01)
+def winter(im,m):
+    im=np.clip(im,0,1); hsv=cv2.cvtColor(im,cv2.COLOR_BGR2HSV); h,s,v=cv2.split(hsv)
+    H2=h/2
+    green=np.clip((H2-13.5)/5.5,0,1)*np.clip((92-H2)/14,0,1)*np.clip(s*3.4,0,1)
+    green=cv2.GaussianBlur(green,(0,0),1.6)*(1-m)
+    lum=im.mean(2)
+    snow=np.clip(0.42+0.80*lum,0,1)[...,None]*col(255,247,240)
+    shade=lerp(col(178,132,104),np.ones(3,np.float32),np.clip(lum*2.1,0,1)[...,None])
+    out=lerp(im*col(255,240,226),snow*shade,(green*0.90)[...,None])
+    g=grad([(0,col(236,206,178)),(0.3,col(244,226,212)),(0.5,col(248,238,240)),(1,col(248,238,240))])
+    out=lerp(out,g*(0.7+0.36*lum[...,None]),(m*0.72)[...,None])
+    return finish(np.clip((out-0.5)*1.08+0.5,0,1))
+if __name__=='__main__':
+    fs=[f for f in sorted(glob.glob(SRC+'*.webp')) if 'island-' not in f]
+    for i,f in enumerate(fs):
+        n=os.path.basename(f)[:-5]; im=load(f); m=sky(im)
+        for k,o in (('day',day(im,m)),('dusk',lights(dusk(im,m),n,.62)),('night',night(im,m,100+i,n)),('winter',winter(im,m))):
+            cv2.imwrite(f'{OUT}{n}_{k}.webp',(o*255+.5).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,84])
+    ims=[]
+    for f in fs:
+        n=os.path.basename(f)[:-5]
+        ims.append(np.vstack([cv2.resize(cv2.imread(f'{OUT}{n}_{k}.webp'),(170,255),interpolation=cv2.INTER_AREA) for k in('day','dusk','night','winter')]))
+    cv2.imwrite('/home/claude/work/sheet.png',np.hstack(ims))

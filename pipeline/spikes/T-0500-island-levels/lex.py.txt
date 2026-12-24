@@ -1,0 +1,28 @@
+import csv,gzip,io,pickle,time,morfeusz2
+AL=set("AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ")
+m=morfeusz2.Morfeusz(dict_name='sgjp',generate=False,case_handling=morfeusz2.IGNORE_CASE,praet='composite')
+def an(w):
+    r=m.analyse(w.lower())
+    out=[]
+    ends=max(b for _,b,_ in r)
+    for a,b,i in r:
+        if a==0 and b==ends:
+            f,l,t,n,q=i
+            if t.split(':')[0] in('ign','brev','xxx','romandig','dig','interp','frag'): continue
+            out.append((l.split(':')[0].upper(),t,tuple(n),tuple(q)))
+    return out
+rows={}
+with gzip.open('dict/kwjp100-varia/freqlists/kwjp100-slowa-orth_lc-all.csv.gz','rt',encoding='utf-8') as f:
+    rd=csv.reader(f); h=next(rd); print(h)
+    for r in rd:
+        d=dict(zip(h,r)); w=(d.get('orth_lc') or r[0]).upper()
+        if 3<=len(w)<=8 and all(c in AL for c in w):
+            rows[w]=float(d.get('ARF') or d.get('arf'))
+print(len(rows))
+t=time.time(); lex={}
+for w,arf in rows.items():
+    if arf<5: continue
+    a=an(w)
+    if a: lex[w]=(arf,a)
+print(len(lex),time.time()-t)
+pickle.dump((rows,lex),open('lex.pkl','wb'))

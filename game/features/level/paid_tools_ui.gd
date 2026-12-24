@@ -21,6 +21,7 @@ var _host: LevelScreen
 var _controller: LevelController
 var _options: VBoxContainer
 var _offline: StatePanel
+var _guide: EarnGuide
 var _timer: Timer
 var _frame_tree: SceneTree
 var _retry_kind: StringName = &"hint"
@@ -74,6 +75,8 @@ func mount(host: LevelScreen, controller: LevelController) -> void:
 	_options.add_child(not_now)
 	_offline = StatePanel.new()
 	_offline.configure(&"offline", "shop.offline.title", "shop.state.offline")
+	_guide = EarnGuide.new()
+	_guide.configure(_config)
 	watch_ad.pressed.connect(_reward)
 	get_coins.pressed.connect(open_shop)
 	not_now.pressed.connect(func() -> void: sheet.close())
@@ -96,6 +99,10 @@ func use_tool(kind: StringName) -> void:
 	var result: Dictionary = _controller.use_paid_tool(kind)
 	if result.state == "unaffordable" and not _economy.atomic_has_pending():
 		_reward_message = ""
+		if _service == null:
+			sheet.open_alternative(_guide, "shop.earn.title")
+			_refresh()
+			return
 		if is_instance_valid(_service) and _service.matches_tool_owners(_save, _economy, _config):
 			_service.begin_shop_visit()
 		_refresh_options()
@@ -121,6 +128,8 @@ func open_shop() -> void:
 		return
 	if _shop_ready and _service.matches_tool_owners(_save, _economy, _config):
 		sheet.open_shop_content()
+	elif _service == null:
+		sheet.open_alternative(_guide, "shop.earn.title")
 	else:
 		sheet.open_alternative(_offline, "shop.sheet.title")
 	_refresh()
@@ -291,6 +300,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED:
 		_refresh_options()
 	elif what == NOTIFICATION_PREDELETE:
-		for control: Control in [_options, _offline]:
+		for control: Control in [_options, _offline, _guide]:
 			if is_instance_valid(control) and control.get_parent() == null:
 				control.free()

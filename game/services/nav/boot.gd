@@ -59,6 +59,10 @@ func _finish_boot() -> void:
 	_audio_listener.name = "AudioListener"
 	_audio_listener.configure(Events, Audio)
 	add_child(_audio_listener)
+	var music: MusicPlayer = MusicPlayer.new()
+	music.name = "Music"
+	add_child(music)
+	music.configure(Save, Audio)
 	if OS.is_debug_build():
 		if not Economy.is_ready():
 			Economy.configure(Save, Config, Events)

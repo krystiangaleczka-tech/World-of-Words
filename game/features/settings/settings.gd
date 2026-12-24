@@ -321,6 +321,7 @@ func _reconcile_after_entry() -> void:
 
 func _ready() -> void:
 	super._ready()
+	apply_sky(&"day")
 	scroll = ScrollContainer.new()
 	scroll.name = "SettingsScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -389,6 +390,7 @@ func _setting(key: StringName, slider: bool) -> void:
 	var row: ListRow = _row(key, SETTING_KEYS[key])
 	if slider:
 		var control: CatalogSlider = CatalogSlider.new()
+		control.custom_minimum_size.x = Tokens.Layout.SETTINGS_SLIDER
 		control.configure(0.0, SETTING_KEYS[key], true)
 		controls[key] = control
 		row.configure_trailing(control, &"slider")

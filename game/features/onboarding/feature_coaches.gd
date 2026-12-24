@@ -274,6 +274,7 @@ func mount_level(area: Control) -> void:
 		label.text = tr("onboarding.coach." + str(feature))
 		label.visible = false
 		area.add_child(label)
+		_style_caption(label)
 		_captions[feature] = label
 	_resume_level()
 
@@ -340,24 +341,32 @@ func layout_level() -> void:
 	if not is_inside_tree() or _targets.is_empty():
 		return
 	var area: Control = _level.wheel.get_parent()
-	var wheel_rect: Rect2 = _level.wheel.get_rect()
-	for feature: StringName in _targets:
-		var label: Label = _captions[feature]
-		var rect: Rect2 = _targets[feature].get_rect()
-		if feature == &"bonus":
-			label.position = Vector2(rect.end.x + Tokens.Space.S, rect.position.y)
-			label.size.x = maxf(Tokens.Touch.MIN_TARGET, area.size.x - label.position.x)
-		else:
-			var right: bool = feature != &"shuffle"
-			label.size.x = maxf(Tokens.Touch.MIN_TARGET, wheel_rect.position.x - Tokens.Space.S)
-			label.position.x = wheel_rect.end.x + Tokens.Space.S if right else 0
-			label.size.y = label.get_minimum_size().y
-			label.position.y = (
-				rect.end.y + Tokens.Space.S
-				if feature == &"reveal"
-				else rect.position.y - label.size.y - Tokens.Space.S
-			)
+	for label: Label in _captions.values():
+		var font: Font = label.get_theme_font(&"font")
+		var font_size: int = label.get_theme_font_size(&"font_size")
+		var width: float = (
+			font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			+ Tokens.Space.M * 2
+			+ Tokens.Space.S
+		)
+		label.size.x = minf(width, area.size.x)
 		label.size.y = label.get_minimum_size().y
+		# One bubble in the lane above the wheel; it can never cover a letter.
+		label.position = Vector2(
+			(area.size.x - label.size.x) / 2.0,
+			maxf(0, _level.wheel.position.y - label.size.y - Tokens.Space.S)
+		)
+
+
+## Accent bubble shared by every level lesson.
+func _style_caption(label: Label) -> void:
+	var box: StyleBoxFlat = CatalogSurface.panel(_level, Tokens.Space.M, Tokens.Radius.M, &"MID")
+	box.bg_color = _level.get_theme_color(&"PRIMARY", &"Palette")
+	box.content_margin_top = Tokens.Space.S
+	box.content_margin_bottom = Tokens.Space.S
+	label.add_theme_stylebox_override("normal", box)
+	label.add_theme_color_override("font_color", _level.get_theme_color(&"ON_PRIMARY", &"Palette"))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _resume_level() -> void:

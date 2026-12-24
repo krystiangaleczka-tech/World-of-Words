@@ -18,7 +18,13 @@ const NAMES: PackedStringArray = [
 	"video",
 	"x",
 	"map-pinned",
-	"gift"
+	"gift",
+	"flame",
+	"snowflake",
+	"calendar-days",
+	"mail",
+	"trophy",
+	"arrow-right"
 ]
 
 

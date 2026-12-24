@@ -17,11 +17,13 @@ from wordgame_pipeline.validate.locks import (
     verify_release_lock,
 )
 
+from pipeline.tests.p1_snapshot import CONTENT
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def campaign():
-    path = next((ROOT.parent / "game/content/pl/packs").glob("*.json"))
+    path = CONTENT / "pl/packs/c-0001-0065.json"
     return json.loads(path.read_bytes())["levels"]
 
 

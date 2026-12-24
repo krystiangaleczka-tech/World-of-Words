@@ -61,7 +61,7 @@ func before_each() -> void:
 	_save.configure(_storage)
 	_nav.configure(_save, config, _content)
 	assert_eq(_nav.start(host), OK)
-	assert_eq(_content.slot_count(), 65)
+	assert_eq(_content.slot_count(), 400)
 
 
 func after_each() -> void:

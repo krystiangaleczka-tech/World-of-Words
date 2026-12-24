@@ -38,6 +38,10 @@ func matches(save: SAVE, config: CONFIG, content: CONTENT) -> bool:
 	return _save == save and _config == config and _content == content
 
 
+func economy() -> ECONOMY:
+	return _economy
+
+
 func bind_before_load() -> Error:
 	if _port != null:
 		return OK
@@ -92,7 +96,7 @@ func finish_level_mount(
 		if island != null:
 			level.p2_hud.enable_island_home(island)
 		if next_island != null and level.complete_ui != null:
-			level.complete_ui.configure_next_island(next_island.theme.name_key)
+			level.complete_ui.configure_next_island(next_island.name_key)
 
 
 func prepare_home(home: Node) -> void:

@@ -1,0 +1,24 @@
+{
+  "streak.freeze.weekly_grant": {
+    "default": 1,
+    "type": "int",
+    "range": [
+      0,
+      7
+    ],
+    "description": "Streak freezes granted once per ISO week",
+    "owner": "Chris",
+    "remote": false
+  },
+  "streak.freeze.max_held": {
+    "default": 2,
+    "type": "int",
+    "range": [
+      0,
+      14
+    ],
+    "description": "Most streak freezes held at once",
+    "owner": "Chris",
+    "remote": false
+  }
+}

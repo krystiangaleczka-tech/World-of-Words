@@ -1,0 +1,85 @@
+exec(open('/home/claude/work/gen.py').read())
+import time
+random.seed(20261222)
+OLD={l['slot']:l for l in base}
+levels=[OLD[s] for s in range(1,16)]
+usedw={}; wheels=set()
+for l in levels:
+    wheels.add(''.join(sorted(l['letters'])))
+    for w in l['words']: usedw[w['w']]=l['slot']
+# plan: (letters, words) per slot
+def plan(slot):
+    isl=(slot-1)//25; j=(slot-1)%25
+    if isl==0: L=(4,5,5,5,5)[j%5]; W=(2,3,3,3,4)[j%5]
+    elif isl==1: L=(5,5,5,6,5)[j%5]; W=(3,4,4,5,4)[j%5]
+    elif isl==2: L=(5,5,6,6,6)[j%5]; W=(4,4,5,5,6)[j%5]
+    elif isl==3: L=(5,6,6,6,6)[j%5]; W=(4,5,5,6,6)[j%5]
+    elif isl<8: L=(6,6,6,7,6)[j%5]; W=(5,6,6,7,5)[j%5]
+    elif isl<12: L=(6,6,7,7,6)[j%5]; W=(6,6,7,7,5)[j%5]
+    else: L=(6,7,7,7,7)[j%5]; W=(6,7,8,8,6)[j%5]
+    if j==24: L=min(7,L+1); W+=1
+    return L,W
+def seeds(L,th):
+    return [w for w in LW if len(w)==L and kind(w)=='N' and (rows.get(w,0)>=th or w in OK)]
+fcache={}
+HARD=False
+def formc(w):
+    k=(''.join(sorted(w)),HARD)
+    if k not in fcache: fcache[k]=formables(w,LW2 if HARD else LW)
+    return fcache[k]
+def attempt(seed,W,slot,gap):
+    av=[w for w in formc(seed) if slot-usedw.get(w,-999)>=gap]
+    if seed not in av or len(av)<W: return None
+    av.sort(key=lambda w:(-len(w),-(rows.get(w,0)>300),w))
+    pool=tuple([seed]+[w for w in av if w!=seed][:15])
+    lay=build_grid(pool,seed,seed_for(seed),SearchOptions(restarts=5,nodes=260,branches=3,considered=16,selected=W))
+    if len(lay)<W: return None
+    g=validate_geometry(lay,tuple(p[0] for p in lay))
+    if g['w']>8 or g['h']>9: return None
+    return lay,g
+def build(slots,plan,gap,prefer=None,tag=''):
+    out=[]
+    global HARD
+    for slot in slots:
+        HARD=slot>150 or tag=='d'
+        L,W=plan(slot); best=None
+        th=400 if slot<51 else 200 if slot<101 else 110 if slot<201 else 60
+        for want,th2,LL,kinds in ((W,th,L,'N'),(W,th/2,L,'N'),(W,th,L,'NPVA'),(W,th/2,L+1,'N'),(W-1,th,L,'N'),(W-1,th/2,L,'NPVA'),(W-1,35,L+1,'NPVA'),(W-2,th/2,L,'NPVA'),(W-2,35,L+1,'NPVA'),(W-3,35,L,'NPVA')):
+            if LL>7: continue
+            S=[w for w in (LW2 if HARD else LW) if len(w)==LL and kind(w) in kinds and (rows.get(w,0)>=th2 or w in OK) and ''.join(sorted(w)) not in wheels and slot-usedw.get(w,-999)>=gap and len(formc(w))>=want+1]
+            random.shuffle(S)
+            S.sort(key=lambda w:(w not in OK)); S=S[:140]
+            tries=0
+            for w in S:
+                r=attempt(w,want,slot,gap)
+                if r:
+                    lay,g=r; cr=sum(len(p[0]) for p in lay)-len({(x+i*(d=='h'),y+i*(d=='v')) for ww,x,y,d in lay for i in range(len(ww))})
+                    sc=(cr*2-abs(g['h']-g['w'])*0.6-g['w']*g['h']*0.08+(1 if w in OK else 0))
+                    if best is None or sc>best[0]: best=(sc,w,lay,g)
+                    tries+=1
+                    if tries>=5: break
+            if best: break
+        if not best: raise SystemExit(f'fail {slot} {L} {W} {len(S)}')
+        sc,w,lay,g=best
+        letters=list(w); rnd=random.Random(seed_for(w)); 
+        wheels.add(''.join(sorted(w)))
+        for p in lay: usedw[p[0]]=slot
+        out.append(dict(slot=slot,seed=w,letters=letters,words=[dict(w=a,x=x,y=y,dir=d) for a,x,y,d in lay],grid=g))
+    return out
+t=time.time()
+import os
+if '--cached' in sys.argv and os.path.exists('camp.json'):
+    camp=json.load(open('camp.json'))
+    for l in camp: wheels.add(''.join(sorted(l['letters'])))
+else: camp=build(range(16,401),plan,100)
+print('camp',time.time()-t)
+usedw_c=dict(usedw); usedw.clear()
+json.dump(camp,open('camp.json','w'),ensure_ascii=False)
+DP=lambda s:(7,(7,8,7,6,8,7,7)[s%7]) if s%3 else (6,(5,6,7,6)[s%4])
+daily=build(range(1,367),lambda s:DP(s),60,tag='d')
+print('daily',time.time()-t)
+json.dump(dict(camp=camp,daily=daily),open('gen.json','w'),ensure_ascii=False)
+words=Counter(w['w'] for l in camp+daily for w in l['words'])
+print(len(words)); 
+for n in range(3,8): print(n,' '.join(sorted(w for w in words if len(w)==n and w not in OK)))
+print(Counter((len(l['letters']),len(l['words'])) for l in camp)); print(Counter((l['grid']['w'],l['grid']['h']) for l in camp+daily).most_common(12))

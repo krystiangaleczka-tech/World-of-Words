@@ -18,6 +18,10 @@ const SCREEN_NAMES: PackedStringArray = [
 ]
 
 const P2_EVENTS: Array[StringName] = [
+	&"daily_start",
+	&"daily_complete",
+	&"streak_updated",
+	&"calendar_month_complete",
 	&"consent_result",
 	&"att_result",
 	&"ad_offer_shown",

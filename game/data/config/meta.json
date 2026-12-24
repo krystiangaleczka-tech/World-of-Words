@@ -11,7 +11,7 @@
     "remote": false
   },
   "meta.postcard.pieces": {
-    "default": 4,
+    "default": 5,
     "type": "int",
     "range": [
       1,
@@ -22,7 +22,7 @@
     "remote": false
   },
   "meta.postcard.piece_star_cost": {
-    "default": 12,
+    "default": 5,
     "type": "int",
     "range": [
       1,

@@ -1,0 +1,56 @@
+# repairs + bonus pools -> content input
+exec(open('run.py').read().split("import os\nif '--cached'")[0])
+import sys
+g=json.load(open('gen.json'))
+BAD={'PODDANA','PRZEGRA','KOSZTA','SZYKANY','UPARCIE'}
+HARD=True
+fcache.clear()
+for grp,gap in(('camp',100),('daily',60)):
+    L=g[grp]; allw={''.join(sorted(l['letters'])) for k in g for l in g[k]}
+    for idx,l in enumerate(L):
+        bad={w['w'] for w in l['words']}&BAD
+        if not bad: continue
+        s=l['slot']; near={w['w'] for o in L if o is not l and abs(o['slot']-s)<gap for w in o['words']}
+        if grp=='camp': near|={w['w'] for o in base[:15] if abs(o['slot']-s)<gap for w in o['words']}
+        n=len(l['letters']); W=len(l['words']); done=False
+        c=[w for w in LW2 if len(w)==n and w not in near and w not in BAD and ''.join(sorted(w)) not in allw]; random.shuffle(c)
+        for want in (W,W-1):
+            for w in c[:300]:
+                av=[x for x in formc(w) if x not in near and x not in BAD]
+                if len(av)<want: continue
+                av.sort(key=lambda x:-len(x)); pool=tuple([w]+[x for x in av if x!=w][:15])
+                lay=build_grid(pool,w,seed_for(w),SearchOptions(restarts=5,nodes=260,branches=3,considered=16,selected=want))
+                if len(lay)<want: continue
+                gg=validate_geometry(lay,tuple(p[0] for p in lay))
+                if gg['w']>8 or gg['h']>9: continue
+                print(grp,s,bad,'->',w,[p[0] for p in lay]); allw.add(''.join(sorted(w)))
+                L[idx]=dict(slot=s,seed=w,letters=list(w),words=[dict(w=a,x=x,y=y,dir=d) for a,x,y,d in lay],grid=gg); done=True; break
+            if done: break
+        assert done
+# word evidence
+import csv as _csv
+ov={r['word']:r['tier'] for r in _csv.DictReader(open(R+'pipeline/overrides/pl.csv'))}
+known=set()   # words formable from the 65 original wheels: SJP already answered for those
+for l in base: known|={w for w in formable(l['letters'])}
+rec={}
+for grp in g:
+    for l in g[grp]:
+        for w in vpool(l['letters']):
+            if ov.get(w)=='banned' or (w in known and w not in ev): continue
+            rec[w]='bonus_ok'
+lw={w['w'] for grp in g for l in g[grp] for w in l['words']}
+nosjp=sorted(w for w in lw if w in known and w not in ev); print('level words SJP rejected:',nosjp)
+for w in lw: rec[w]='level_ok'
+for w,t in ev.items():
+    if w not in rec or w not in lw: rec[w]=t
+print(len(rec),len(lw)); 
+# shuffle wheel letters deterministically so the answer is never spelled out
+def mix(l):
+    s=list(l['letters']); r=random.Random(seed_for(l['seed']+'wheel')); w0=l['seed']
+    for _ in range(50):
+        r.shuffle(s); q=''.join(s)
+        if all(p not in q+q for p in (w0,w0[::-1])) and all(x['w'] not in q+q[:len(x['w'])-1] for x in l['words'] if len(x['w'])>3): break
+    return s
+for grp in g:
+    for l in g[grp]: l['letters']=mix(l); l['words'].sort(key=lambda p:p['w'])
+json.dump({'campaign':g['camp'],'daily':g['daily'],'words':{w:rec[w] for w in sorted(rec)}},open('final.json','w'),ensure_ascii=False)

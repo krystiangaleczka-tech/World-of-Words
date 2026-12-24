@@ -9,6 +9,7 @@ var _content: CONTENT_SCRIPT
 var _config: CONFIG_SCRIPT
 var _nav: Node
 var _slot: int = 0
+var _island: CampaignIslands.Island
 var _reveal_pending: bool = false
 var _art_resolver: Callable
 var _catalog: LocaleCatalog = LocaleCatalog.new()
@@ -30,6 +31,7 @@ var _status_key: String = ""
 var _pieces: int = 0
 var _total: int = 0
 var _next: int = 0
+var _finished: bool = false
 
 
 ## @api Selected campaign slot identifies location only; reveal is one-shot presentation intent.
@@ -50,6 +52,12 @@ func configure(
 	_reveal_pending = reveal_latest
 
 
+## @api Painted island behind the card; null keeps the plain surface.
+func configure_island(island: CampaignIslands.Island) -> void:
+	assert(not is_inside_tree())
+	_island = island
+
+
 ## @api Optional pre-mount texture seam for deterministic previews and tests.
 func configure_art(resolver: Callable) -> void:
 	assert(not is_inside_tree())
@@ -65,6 +73,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
+	if _island != null:
+		apply_island(_island, _island.view_texture(CampaignIslands.VIEWS_PER_ISLAND))
 	var back: IconButton = IconButton.new()
 	back.name = "Back"
 	back.configure_icon(preload("res://assets/icons/arrow-left.svg"), "postcard.main.back")
@@ -74,7 +84,6 @@ func _ready() -> void:
 	_stars.kind = &"stars"
 	top_bar = TopBar.new()
 	top_bar.configure([back], "", [_stars])
-	_stars.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = "Content"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -82,6 +91,7 @@ func _ready() -> void:
 	body.add_child(scroll)
 	_surface = PanelContainer.new()
 	_surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_surface.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	_surface.mouse_filter = Control.MOUSE_FILTER_PASS
 	scroll.add_child(_surface)
 	_refresh_surface()
@@ -101,12 +111,15 @@ func _ready() -> void:
 	_fact = _label(column, "Fact", &"Body")
 	_credits = _label(column, "Credits", &"Caption")
 	_complete = _label(column, "Complete", &"Subtitle")
+	for text: Label in [_title, _fact, _credits, _complete]:
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_continue = PrimaryButton.new()
 	_continue.name = "Continue"
 	_continue.text_key = "postcard.main.continue"
 	_continue.pressed.connect(_continue_campaign)
 	column.add_child(_continue)
 	_status = _label(column, "Status", &"Caption")
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_overlay = Control.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_overlay)
@@ -154,7 +167,7 @@ func refresh() -> void:
 		_name_key = (
 			location.name_key if not str(location.name_key).is_empty() else "postcard.main.location"
 		)
-		_fact_key = "location.%s.fact" % location.id
+		_fact_key = "location.%s.fact" % str(location.id).replace("-", "_")
 		_status_key = "postcard.main.terminal" if _next > _content.slot_count() else ""
 		var image: Texture2D = _image(location)
 		if image != null:
@@ -162,9 +175,10 @@ func refresh() -> void:
 			if _card.configure(image, _total, shown) == OK:
 				_card.show()
 				_missing.hide()
-	_continue.disabled = (
-		_next < 1 or _next > (_content.slot_count() if is_instance_valid(_content) else 0)
-	)
+	_finished = is_instance_valid(_content) and _next > _content.slot_count()
+	_continue.text_key = "postcard.main.finish" if _finished else "postcard.main.continue"
+	_continue.disabled = _next < 1 or not is_instance_valid(_content)
+	_stars.fit_value()
 	_refresh_copy()
 
 
@@ -238,7 +252,11 @@ func _continue_campaign() -> void:
 	refresh()
 	if _continue.disabled:
 		return
-	if not is_instance_valid(_nav) or _nav.go_to_level(_next) != OK:
+	# After the last level the way on is the island map, never a dead button.
+	var error: Error = ERR_UNCONFIGURED
+	if is_instance_valid(_nav):
+		error = _nav.go_home() if _finished else _nav.go_to_level(_next)
+	if error != OK:
 		_status_key = "postcard.main.route_failed"
 		_refresh_copy()
 
@@ -271,7 +289,9 @@ func _refresh_copy() -> void:
 
 func _refresh_surface() -> void:
 	if is_instance_valid(_surface):
-		_surface.add_theme_stylebox_override("panel", CatalogSurface.panel(self))
+		_surface.add_theme_stylebox_override(
+			"panel", CatalogSurface.panel(self, Tokens.Space.M, Tokens.Radius.L, &"HIGH")
+		)
 
 
 func _notification(what: int) -> void:

@@ -1,7 +1,7 @@
 @tool
 class_name CeramicThemeGenerator
 extends EditorScript
-## @api Rebuild Ceramic themes, pinned Inter variations and CSS from Tokens.
+## @api Rebuild Ceramic themes, pinned Inter/Fraunces variations and CSS from Tokens.
 
 const OPTICAL_SIZE: int = 14
 const FONT_NAMES: Dictionary = {
@@ -10,6 +10,11 @@ const FONT_NAMES: Dictionary = {
 	Tokens.Type.TITLE_WEIGHT: "bold",
 	Tokens.Type.TILE_LETTER_WEIGHT: "extrabold",
 }
+## Storybook serif for headings and puzzle letters; every other role stays Inter.
+const DISPLAY_FONT: String = "fraunces"
+const DISPLAY_ROLES: Array[String] = ["DISPLAY", "TITLE", "SUBTITLE", "TILE_LETTER", "PREVIEW"]
+const DISPLAY_OPTICAL_SIZE: int = 40
+const DISPLAY_SOFTNESS: int = 100
 const TOKEN_SOURCE: GDScript = preload("res://ui/tokens.gd")
 const PERCENTS: Array[int] = [100, 115, 130]
 const GROUPS: Array[String] = [
@@ -98,7 +103,11 @@ static func build_theme(high_contrast: bool, text_percent: int) -> Theme:
 		theme.set_font_size(StringName(token), &"Type", size)
 		var variation: StringName = StringName(VARIATIONS[token])
 		theme.set_type_variation(variation, &"Label")
-		var font: FontVariation = _font_resource(typography[token + "_WEIGHT"], token == "NUMERIC")
+		var font: FontVariation = (
+			_display_resource(typography[token + "_WEIGHT"])
+			if token in DISPLAY_ROLES
+			else _font_resource(typography[token + "_WEIGHT"], token == "NUMERIC")
+		)
 		theme.set_font(StringName(token), &"Type", font)
 		theme.set_font(&"font", variation, font)
 		theme.set_font_size(&"font_size", variation, size)
@@ -120,6 +129,41 @@ static func _font_resource(weight: int, numeric: bool = false) -> FontVariation:
 	return load("res://assets/fonts/inter_%s.tres" % name) as FontVariation
 
 
+static func _display_resource(weight: int) -> FontVariation:
+	return (
+		load("res://assets/fonts/%s_%s.tres" % [DISPLAY_FONT, FONT_NAMES[weight]]) as FontVariation
+	)
+
+
+static func _generate_display_fonts() -> Error:
+	var source: FontFile = FontFile.new()
+	source.data = FileAccess.get_file_as_bytes("res://assets/fonts/Fraunces.ttf")
+	var base_path: String = "res://assets/fonts/Fraunces.res"
+	var error: Error = ResourceSaver.save(source, base_path, ResourceSaver.FLAG_COMPRESS)
+	if error != OK:
+		return error
+	var base_font: FontFile = (
+		ResourceLoader.load(base_path, "FontFile", ResourceLoader.CACHE_MODE_IGNORE) as FontFile
+	)
+	var server: TextServer = TextServerManager.get_primary_interface()
+	for name: String in ["bold", "extrabold"]:
+		var font: FontVariation = FontVariation.new()
+		font.base_font = base_font
+		font.variation_opentype = {
+			server.name_to_tag("wght"): int(FONT_NAMES.find_key(name)),
+			server.name_to_tag("opsz"): DISPLAY_OPTICAL_SIZE,
+			server.name_to_tag("SOFT"): DISPLAY_SOFTNESS,
+			server.name_to_tag("WONK"): 0,
+		}
+		font.opentype_features = {server.name_to_tag("lnum"): 1}
+		var path: String = "res://assets/fonts/%s_%s.tres" % [DISPLAY_FONT, name]
+		base_font.set_id_for_path(path, "1_fraunces")
+		error = ResourceSaver.save(font, path)
+		if error != OK:
+			return error
+	return OK
+
+
 static func _generate_fonts() -> Error:
 	# Project themes load before first import: use an import-independent generated FontFile.
 	var data_font: FontFile = FontFile.new()
@@ -133,6 +177,9 @@ static func _generate_fonts() -> Error:
 	)
 	var notice: Resource = Resource.new()
 	notice.set_meta(&"ofl_notice", FileAccess.get_file_as_string("res://assets/fonts/OFL.txt"))
+	notice.set_meta(
+		&"fraunces_ofl_notice", FileAccess.get_file_as_string("res://assets/fonts/OFL-Fraunces.txt")
+	)
 	var notice_error: Error = ResourceSaver.save(notice, "res://assets/fonts/font_license.tres")
 	if notice_error != OK:
 		return notice_error
@@ -209,6 +256,8 @@ static func generate(
 	css_path: String = "res://../docs/design/tokens.css"
 ) -> Error:
 	var result: Error = _generate_fonts()
+	if result == OK:
+		result = _generate_display_fonts()
 	if result != OK:
 		return result
 	result = DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(theme_dir))
@@ -223,6 +272,12 @@ static func generate(
 					load("res://assets/fonts/inter_%s.tres" % font_name) as FontVariation
 				)
 				font.set_id_for_path(path, "font_" + font_name)
+			for font_name: String in ["bold", "extrabold"]:
+				var display: FontVariation = (
+					load("res://assets/fonts/%s_%s.tres" % [DISPLAY_FONT, font_name])
+					as FontVariation
+				)
+				display.set_id_for_path(path, "display_" + font_name)
 			result = ResourceSaver.save(build_theme(high_contrast, percent), path)
 			if result != OK:
 				return result

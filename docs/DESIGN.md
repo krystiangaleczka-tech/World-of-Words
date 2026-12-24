@@ -84,8 +84,10 @@ Semantic names only (never `blue_500`). `PaletteHC` mirrors every name for high 
 | `Palette.TILE` | wheel tile fill | `#FFFEFA` | `#FFFFFF` |
 | `Palette.TILE_SELECTED` | tile in current chain | `#306453` | `#00473D` |
 | `Palette.LINE` | swipe line | `#306453` | `#00473D` |
-| `Palette.CELL_EMPTY` | unrevealed grid cell | `#E3DED2` | `#CFCFCF` |
-| `Palette.CELL_FILLED` | revealed cell fill | `#FFFEFA` | `#FFFFFF` |
+| `Palette.CELL_EMPTY` | unrevealed grid cell, translucent over the painting | `#FFFDF6CC` | `#CFCFCF` |
+| `Palette.CELL_FILLED` | revealed cell fill; follows the island accent | = `PRIMARY` | `#FFFFFF` |
+| `Palette.CELL_LETTER` *(T-0500)* | letter on a filled cell | `#FFFFFF` | `#000000` |
+| `Palette.GLASS`, `GLASS_EDGE` *(T-0500)* | caption pills over landscapes | `#FFFDF6C7` | `#E6E6E6`, solid |
 | `Palette.CELL_HINTED` | cell revealed by hint (not yet by word) | `#F0E2BC` | `#FFE08A` |
 | `Palette.COIN` | coin icon and coin count accent | `#886226` | `#7A4F00` |
 | `Palette.SCRIM` *(addition)* | dim layer behind sheets | `#283E3566` | `#000000A0` |
@@ -106,9 +108,21 @@ Sizes for text scale 100 %. `CELL_LETTER` is geometric (ratio of cell size), nev
 | `Type.LABEL` | buttons, tabs, pills | 40 | SemiBold |
 | `Type.CAPTION` *(addition)* | hints under rows, badge text (minimum size) | 32 | SemiBold |
 | `Type.NUMERIC` *(addition)* | coin counts, timers (tabular numerals) | 40 | Bold |
-| `Type.TILE_LETTER` | wheel letters | 84 | ExtraBold |
+| `Type.TILE_LETTER` | wheel letters | 124 | ExtraBold |
 | `Type.PREVIEW` *(addition)* | current-word bubble | 64 | ExtraBold |
-| `Type.CELL_LETTER_RATIO` | cell letter size = cell side x ratio | 0.62 | ExtraBold |
+| `Type.CELL_LETTER_RATIO` | cell letter size = cell side x ratio | 0.66 | ExtraBold |
+
+`DISPLAY`, `TITLE`, `SUBTITLE`, `TILE_LETTER` and `PREVIEW` use Fraunces, the rest Inter (decision 0013).
+
+### Islands *(T-0500)*
+
+- Each island has a theme (river, orchard, lake, foothills) and a mood (day, dusk, night, winter).
+  `Tokens.island_accent(theme, mood)` recolours `PRIMARY`, `SUCCESS`, `TILE_SELECTED`, `LINE` and
+  `CELL_FILLED`; every accent keeps at least 4.5:1 with white text. `Tokens.sky(mood)` gives the map sky.
+- High contrast drops paintings, gradients and accents and keeps the `PaletteHC` colours.
+- Reduced motion stops drifting art, particles, clouds and confetti; nothing depends on them.
+- Components: `LivingBackdrop`, `Celebration`, `CeramicPaint`, `SkyCanvas`, `IslandMarker`, `DockButton`,
+  `AlbumCard`, `CalendarMonth`, `DailyStat`, `CompletionMedal`.
 
 ### Space, Radius, Elevation
 
@@ -150,7 +164,7 @@ Sizes for text scale 100 %. `CELL_LETTER` is geometric (ratio of cell size), nev
 | `Layout.TOP_BAR_H` | 144 (all classes) | top bar height (holds a `Touch.MIN_TARGET` IconButton) |
 | `Layout.WHEEL_WIDTH_RATIO` | REGULAR 0.66, COMPACT 0.62, TABLET 0.66 | wheel diameter / content width; leaves >= `Touch.MIN_TARGET` + `Space.M` beside the wheel for corner buttons |
 | `Layout.WHEEL_MIN` / `WHEEL_MAX` | 450 / 800 | wheel diameter clamp |
-| `Layout.GRID_MIN_RATIO` | 0.42 | grid area >= this share of body height; else wheel shrinks |
+| `Layout.GRID_MIN_RATIO` | 0.30 | grid area >= this share of body height; else wheel shrinks |
 | `Layout.CELL_MIN` / `CELL_MAX` | 64 / 150 | cell side clamp (pipeline keeps grids within CELL_MIN on COMPACT) |
 | `Layout.SHEET_MAX_RATIO` | 0.85 | max sheet height / screen height |
 

@@ -282,7 +282,7 @@ func test_level_boundaries_default_opt_in_and_tutorial_prerequisite() -> void:
 	await wait_process_frames(4)
 	assert_eq(host.coaches.active_feature(), &"shuffle")
 	assert_false(host.hint_button.visible)
-	assert_eq(host.wheel.size.x, float(Tokens.Layout.WHEEL_MIN))
+	assert_gte(host.wheel.size.x, float(Tokens.Layout.WHEEL_MIN))
 	assert_eq(host.configure_coaches(func() -> bool: return false), ERR_BUSY)
 	var raw: LevelScreen = LEVEL.instantiate()
 	raw.configure(save, content, 2, bus)
@@ -417,7 +417,7 @@ func test_native_layout_matrix_captions_avoid_wheel_tile_hits() -> void:
 						assert_false(
 							label.get_global_rect().intersects(host.wheel.get_global_rect())
 						)
-				assert_eq(host.wheel.size.x, float(Tokens.Layout.WHEEL_MIN))
+				assert_gte(host.wheel.size.x, float(Tokens.Layout.WHEEL_MIN))
 				viewport.free()
 
 

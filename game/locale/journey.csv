@@ -1,22 +1,36 @@
 keys,pl,en
-journey.main.title,Twoja podróż,Your journey
+journey.main.title,Album pocztówek,Postcard album
+journey.main.complete,Album ukończony – wszystkie wyspy odkryte!,Album complete – every island discovered!
 journey.main.back,Wróć,Back
 journey.main.unavailable,Podróż jest teraz niedostępna,Journey is unavailable
 journey.main.retry,Wróć na ekran główny i spróbuj ponownie.,Return to Home and try again.
 journey.main.back_failed,Nie można teraz wrócić. Spróbuj ponownie.,Cannot go back now. Try again.
-journey.region.complete,Region ukończony,Region complete
 journey.location.title,Bieżąca lokacja,Current location
-journey.location.locked,Zablokowana,Locked
-journey.location.current,Tu jesteś,You are here
-journey.location.complete,Poziomy ukończone,Levels completed
-journey.location.pieces,Pocztówka: %d / %d,Postcard: %d / %d
-journey.location.completed_range,Ukończone poziomy: %d–%d (%d / %d),Completed levels: %d–%d (%d / %d)
-journey.location.completed_none,Ukończone poziomy: 0 / %d,Completed levels: 0 / %d
-journey.location.unlock,Poziom odblokowania: %d,Unlocks at level: %d
+journey.location.unlock,Od poziomu %d,From level %d
+journey.location.levels,Poziomy: %d / %d,Levels: %d / %d
 journey.location.missing_art,Ilustracja pocztówki w przygotowaniu,Postcard artwork coming soon
-journey.location.postcard_soon,Widok pocztówki pojawi się w kolejnej aktualizacji.,Postcard details will arrive in a future update.
 journey.preview.region,Region pokazowy,Preview region
 journey.preview.harbor,Przystań,Harbor
 journey.preview.market,Rynek,Market square
 journey.preview.hill,Wzgórze,Hill
 journey.preview.region_two,Drugi region pokazowy,Second preview region
+journey.location.river_valley,Rzeczna Dolina,River Valley
+journey.location.blossom_orchard,Kwitnący Sad,Blossom Orchard
+journey.location.woodland_lake,Leśne Jezioro,Woodland Lake
+journey.location.golden_foothills,Złote Pogórze,Golden Foothills
+journey.location.amber_river,Bursztynowa Rzeka,Amber River
+journey.location.evening_orchard,Wieczorny Sad,Evening Orchard
+journey.location.dusk_lake,Jezioro o Zmierzchu,Lake at Dusk
+journey.location.heather_hills,Wrzosowe Wzgórza,Heather Hills
+journey.location.moonlit_valley,Księżycowa Dolina,Moonlit Valley
+journey.location.firefly_orchard,Sad Świetlików,Firefly Orchard
+journey.location.starry_lake,Gwiezdne Jezioro,Starry Lake
+journey.location.silver_foothills,Srebrne Pogórze,Silver Foothills
+journey.location.snowy_valley,Śnieżna Dolina,Snowy Valley
+journey.location.frosted_orchard,Oszroniony Sad,Frosted Orchard
+journey.location.frozen_lake,Lodowe Jezioro,Frozen Lake
+journey.location.sky_summits,Szczyty Nieba,Summits of the Sky
+journey.region.morning_sky,Poranne niebo,Morning sky
+journey.region.amber_sky,Bursztynowe niebo,Amber sky
+journey.region.starry_sky,Gwiezdne niebo,Starry sky
+journey.region.winter_sky,Zimowe niebo,Winter sky
