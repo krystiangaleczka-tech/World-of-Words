@@ -21,12 +21,10 @@ func _smoke() -> void:
 	var nav: Node = root.get_node("Nav")
 	nav.transition_finished.connect(_on_transition_finished)
 	root.add_child(boot)
-	var expected: int = nav.Screen.LEVEL
-	var islands: Script = load("res://services/content/campaign_islands.gd") as Script
-	if islands != null and islands.load_for(root.get_node("Content")) != null:
-		expected = nav.Screen.HOME
+	# A clean install starts playing at once; the island map opens from the second level on.
 	if not _require(
-		nav.current_screen() == expected, "Packaged boot must reach its opening screen"
+		nav.current_screen() == nav.Screen.LEVEL and nav.level_slot() == 1,
+		"Packaged first launch must open level 1"
 	):
 		return
 	await _settle_transition(nav)
@@ -42,8 +40,8 @@ func _smoke() -> void:
 	nav.transition_finished.disconnect(_on_transition_finished)
 	root.remove_child(boot)
 	boot.free()
-	await process_frame
-	await process_frame
+	# The audio thread releases the stopped music playback on its next mix.
+	await create_timer(0.25).timeout
 	quit()
 
 

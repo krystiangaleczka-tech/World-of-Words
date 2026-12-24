@@ -223,8 +223,8 @@ The game reads only `id`, `slot`, `letters`, `words`, `bonus` and `grid`. All ot
 traceability and QA (NFR-14).
 
 ### Packs
-- `game/content/<lang>/packs/c-0001-0100.json`: campaign slots 1–100. Daily packs are
-  `d-0001-0100.json`.
+- `game/content/<lang>/packs/c-0001-0100.json`: campaign slots 1–100. The daily pool is
+  one pack, `d-0001-0366.json`.
 - File shape: `{ "schema_version": 1, "lang": "pl", "kind": "campaign", "levels": [ ... ] }`, levels
   sorted by slot.
 - About 100 levels per pack (FR-CONT-01).
@@ -248,7 +248,7 @@ traceability and QA (NFR-14).
   "locations": [ { "id": "r01-l01", "region": "r01", "name_key": "journey.location.r01_l01",
                    "first": 1, "last": 48, "postcard": "postcards/r01-l01.webp" } ],
   "landmarks": [],
-  "daily": null
+  "daily": { "file": "packs/d-0001-0366.json", "count": 366, "sha256": "…" }
 }
 ```
 - `content_version` is an int that rises by 1 on every content export of that language. It goes into
@@ -257,8 +257,8 @@ traceability and QA (NFR-14).
   and the game treats the whole campaign as one location.
 - Locations cover every slot from 1 to `slots` with no gaps and no overlaps (FR-PROG-03). Each holds about
   20–50 levels.
-- `daily` *(P3)* points to the daily packs and the calendar file `daily/calendar.json` (day key → daily
-  level id).
+- `daily` points to the one daily pack with its level count and hash, or is `null` when a language ships
+  no daily pool.
 - The game checks pack hashes in debug builds and CI only. A mismatch is a build error, never a runtime
   decision.
 
@@ -349,9 +349,19 @@ Flags become overrides or hand-made fixes, then a rebuild. The QA report goes in
 
 - Generated as a separate pool in the same level format. It has no duplicates against the campaign or
   itself (FR-CONT-08).
-- `daily/calendar.json` maps each day key (decision 0003) to a level id. At least 90 days exist before
-  daily launches. After launch a rolling buffer of at least 60 days ahead is kept (T-0422).
-- Days past the calendar end are picked deterministically from the pool by day key (decision 0003).
+- The puzzle for a day key is `days since 1970-01-01 mod count + 1` (T-0500). Every player of a language
+  gets the same puzzle and a pool of 366 repeats only after a year. No calendar file is needed; a later
+  calendar with themed days would take precedence over this rule.
+
+## Island campaign
+
+- `pipeline/content-inputs/<lang>-islands.json` holds the reviewed layouts after the 15 authored
+  onboarding slots, the daily pool and the tiered word list. `python -m wordgame_pipeline.islands`
+  exports packs, manifest and evidence from it; the result is byte-identical on every run.
+- Every island has 25 slots. Wheel size follows a saw-tooth curve: each island starts a little easier
+  than the previous one ended.
+- The P1 editorial tools (review packet, familiarity report, P1 rebuild) describe the older 65-slot
+  campaign. Their tests run on the frozen copy in `pipeline/tests/fixtures/p1`.
 
 ## Dictionary repair loop *(P3)*
 
